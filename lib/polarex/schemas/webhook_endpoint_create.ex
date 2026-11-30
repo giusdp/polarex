@@ -53,6 +53,8 @@ defmodule Polarex.WebhookEndpointCreate do
           "subscription.migrated",
           "refund.created",
           "refund.updated",
+          "dispute.created",
+          "dispute.updated",
           "product.created",
           "product.updated",
           "discount.created",
