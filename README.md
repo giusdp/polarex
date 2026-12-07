@@ -15,7 +15,7 @@ Add the dependency in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:polarex, "~> 0.12.0"}
+    {:polarex, "~> 0.13.0"}
   ]
 end
 ```

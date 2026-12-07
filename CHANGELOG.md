@@ -1,3 +1,9 @@
+## [0.13.0](https://github.com/giusdp/polarex/compare/v0.12.0...v0.13.0) (2026-12-07)
+
+### Features
+
+* **spec:** sync OpenAPI spec ([#49](https://github.com/giusdp/polarex/issues/49)) ([c8fb532](https://github.com/giusdp/polarex/commit/c8fb5329e8f95346cdf48de40f6852cbef895c26))
+
 ## [0.12.0](https://github.com/giusdp/polarex/compare/v0.11.3...v0.12.0) (2026-11-30)
 
 ### Features
