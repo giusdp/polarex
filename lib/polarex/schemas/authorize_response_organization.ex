@@ -58,6 +58,8 @@ defmodule Polarex.AuthorizeResponseOrganization do
           "products:write",
           "benefits:read",
           "benefits:write",
+          "catalogs:read",
+          "catalogs:write",
           "events:read",
           "events:write",
           "meters:read",
