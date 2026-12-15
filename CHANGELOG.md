@@ -1,3 +1,13 @@
+## [1.0.0](https://github.com/giusdp/polarex/compare/v0.13.1...v1.0.0) (2026-12-15)
+
+### ⚠ BREAKING CHANGES
+
+* **api:** move to Polar API version 2027-01
+
+### Features
+
+* **api:** move to Polar API version 2027-01 ([b6641e8](https://github.com/giusdp/polarex/commit/b6641e87558a4bb00d09e090e9712fb6cbf6bf2b))
+
 ## [0.13.1](https://github.com/giusdp/polarex/compare/v0.13.0...v0.13.1) (2026-12-15)
 
 ## [0.13.0](https://github.com/giusdp/polarex/compare/v0.12.0...v0.13.0) (2026-12-07)
