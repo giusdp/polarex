@@ -134,4 +134,43 @@ defmodule Polarex.Support.TranslatorTest do
            } =
              Translator.translate({Polarex.Checkout, :t}, body)
   end
+
+  test "a const field decodes to the value sent" do
+    assert %Polarex.CountAggregation{func: "other"} =
+             Translator.translate({Polarex.CountAggregation, :t}, %{"func" => "other"})
+  end
+
+  test "a union picks the member whose const and enum fields match" do
+    meter =
+      Translator.translate({Polarex.Meter, :t}, %{
+        "aggregation" => %{"func" => "sum", "property" => "tokens"}
+      })
+
+    assert %Polarex.PropertyAggregation{func: "sum", property: "tokens"} = meter.aggregation
+  end
+
+  test "a union with no matching member returns the map" do
+    body = %{"type" => "organization", "id" => "x"}
+
+    assert Translator.translate(
+             {:union, [{Polarex.CustomerStateIndividual, :t}, {Polarex.CustomerStateTeam, :t}]},
+             body
+           ) == body
+  end
+
+  test "values that do not fit their type are returned as sent" do
+    assert Translator.translate({Polarex.Checkout, :t}, "oops") == "oops"
+    assert Translator.translate({:string, "date-time"}, "yesterday") == "yesterday"
+    assert Translator.translate({:string, "date"}, "2026-13-45") == "2026-13-45"
+    assert Translator.translate(:integer, "12a") == "12a"
+    assert Translator.translate(:integer, "12") == 12
+    assert Translator.translate([{Polarex.Checkout, :t}], %{"id" => "x"}) == %{"id" => "x"}
+    assert Translator.translate({:something_new, 1}, %{"a" => 1}) == %{"a" => 1}
+
+    assert %Polarex.Checkout{created_at: "not a date", products: "nope"} =
+             Translator.translate({Polarex.Checkout, :t}, %{
+               "created_at" => "not a date",
+               "products" => "nope"
+             })
+  end
 end

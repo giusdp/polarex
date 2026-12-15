@@ -1,8 +1,7 @@
 defmodule Polarex.Support.Client do
   @moduledoc """
-  This module is not automatically generated.
-  It executes the requests described by the generated operation modules using
-  `Req`, translating successful responses into their typed structs.
+  Runs the requests the generated operations describe, with `Req`, and decodes
+  successful responses into their structs.
 
   Extra `Req` options can be set globally with `config :polarex, req_options:`
   and per call with the `req_options:` option; the per-call ones win. Emits
@@ -16,9 +15,23 @@ defmodule Polarex.Support.Client do
   Every request carries a `polar-version` header pinned to
   `Polarex.APIVersion.version/0`, the API version the structs were generated
   from. A `polar-version` passed per call through `headers:` takes precedence.
+
+  ## Encoding
+
+  A request body drops the `nil` fields of structs, so unset fields are not
+  sent. A plain map is sent as given, `nil` included: pass a map to send
+  `null`, as in `%{discount_id: nil}`.
+
+  Query parameters given a list repeat the key (`product_id=a&product_id=b`),
+  a map is sent in the deepObject style (`metadata[plan]=pro`), dates are sent
+  in ISO 8601 and `nil` values are left out.
   """
   alias Polarex.Support.Translator
 
+  @calendar_structs [DateTime, Date, Time, NaiveDateTime]
+
+  @doc "Runs the request described by a generated operation."
+  @spec request(map) :: {:ok, term} | {:error, Polarex.Error.t()}
   def request(%{method: method, url: url, call: call} = descriptor) do
     metadata = %{operation: call, method: method, url: url}
 
@@ -38,7 +51,7 @@ defmodule Polarex.Support.Client do
       url: build_endpoint(url),
       method: method,
       body: encode_body(descriptor[:body]),
-      params: Map.get(descriptor, :query, %{}),
+      params: descriptor |> Map.get(:query, []) |> encode_query(),
       auth: {:bearer, Application.fetch_env!(:polarex, :access_token)},
       headers:
         [{"content-type", "application/json"}] ++ Keyword.get(descriptor.opts, :headers, []),
@@ -55,33 +68,26 @@ defmodule Polarex.Support.Client do
   defp retry_policy(:get), do: :safe_transient
   defp retry_policy(_method), do: false
 
+  defp handle_response({:ok, %Req.Response{status: status, body: body}}, _descriptor)
+       when status < 300 and body in [nil, ""],
+       do: {:ok, nil}
+
   defp handle_response({:ok, %Req.Response{status: status, body: body}}, descriptor)
-       when status < 300 do
-    case body do
-      empty when empty in [nil, ""] ->
-        {:ok, nil}
+       when status < 300,
+       do: {:ok, Translator.translate(response_type(descriptor, status), body)}
 
-      body ->
-        lookup = Map.new(descriptor.response)
-        result_type = Map.get(lookup, status)
-        {:ok, Translator.translate(result_type, body)}
-    end
-  end
-
-  defp handle_response({:ok, %Req.Response{status: status, body: body}}, descriptor) do
-    lookup = Map.new(descriptor.response)
-
-    decoded =
-      case Map.get(lookup, status) do
-        nil -> nil
-        result_type -> Translator.translate(result_type, body)
-      end
+  defp handle_response({:ok, %Req.Response{status: status, body: body} = response}, descriptor) do
+    validation_errors =
+      descriptor |> response_type(status) |> Translator.translate(body) |> validation_errors()
 
     {:error,
      %Polarex.Error{
        status: status,
-       message: error_message(status, body),
-       validation_errors: validation_errors(decoded),
+       type: error_type(body),
+       message: error_message(status, body, validation_errors),
+       validation_errors: validation_errors,
+       retry_after: retry_after(response),
+       headers: response.headers,
        body: body
      }}
   end
@@ -94,14 +100,35 @@ defmodule Polarex.Support.Client do
     {:error, %Polarex.Error{reason: exception, message: "transport error: #{inspect(exception)}"}}
   end
 
-  defp error_message(_status, %{"message" => message}) when is_binary(message), do: message
-  defp error_message(_status, %{"detail" => detail}) when is_binary(detail), do: detail
-  defp error_message(status, _body), do: "HTTP response status: #{status}"
+  defp response_type(%{response: response}, status), do: response |> Map.new() |> Map.get(status)
+
+  defp error_type(%{"error" => type}) when is_binary(type), do: type
+  defp error_type(_body), do: nil
+
+  defp error_message(_status, _body, [%Polarex.ValidationError{msg: msg} | _])
+       when is_binary(msg),
+       do: msg
+
+  defp error_message(_status, %{"detail" => detail}, _errors) when is_binary(detail), do: detail
+
+  defp error_message(_status, %{"message" => message}, _errors) when is_binary(message),
+    do: message
+
+  defp error_message(status, _body, _errors), do: "HTTP response status: #{status}"
 
   defp validation_errors(%Polarex.HTTPValidationError{detail: detail}) when is_list(detail),
-    do: detail
+    do: Enum.filter(detail, &is_struct(&1, Polarex.ValidationError))
 
   defp validation_errors(_decoded), do: []
+
+  defp retry_after(response) do
+    with [value | _] <- Req.Response.get_header(response, "retry-after"),
+         {seconds, ""} when seconds >= 0 <- Integer.parse(value) do
+      seconds
+    else
+      _ -> nil
+    end
+  end
 
   defp build_endpoint(path) do
     :polarex
@@ -112,22 +139,34 @@ defmodule Polarex.Support.Client do
   end
 
   defp encode_body(nil), do: nil
-  defp encode_body(body), do: body |> deep_unstruct() |> JSON.encode!()
+  defp encode_body(body), do: body |> to_json() |> JSON.encode!()
 
-  @calendar_structs [DateTime, Date, Time, NaiveDateTime]
+  defp to_json(%module{} = value) when module in @calendar_structs, do: value
 
-  defp deep_unstruct(%mod{} = value) when mod in @calendar_structs, do: value
-
-  defp deep_unstruct(%{__struct__: _} = struct) do
-    struct |> Map.from_struct() |> deep_unstruct()
-  end
-
-  defp deep_unstruct(map) when is_map(map) do
-    map
+  defp to_json(%_{} = struct) do
+    struct
+    |> Map.from_struct()
     |> Map.reject(fn {_key, value} -> is_nil(value) end)
-    |> Map.new(fn {key, value} -> {key, deep_unstruct(value)} end)
+    |> to_json()
   end
 
-  defp deep_unstruct(list) when is_list(list), do: Enum.map(list, &deep_unstruct/1)
-  defp deep_unstruct(value), do: value
+  defp to_json(map) when is_map(map),
+    do: Map.new(map, fn {key, value} -> {key, to_json(value)} end)
+
+  defp to_json(list) when is_list(list), do: Enum.map(list, &to_json/1)
+  defp to_json(value), do: value
+
+  defp encode_query(query),
+    do: Enum.flat_map(query, fn {key, value} -> query_pairs(key, value) end)
+
+  defp query_pairs(_key, nil), do: []
+  defp query_pairs(key, list) when is_list(list), do: Enum.flat_map(list, &query_pairs(key, &1))
+
+  defp query_pairs(key, %module{} = value) when module in @calendar_structs,
+    do: [{to_string(key), module.to_iso8601(value)}]
+
+  defp query_pairs(key, map) when is_map(map) and not is_struct(map),
+    do: Enum.flat_map(map, fn {field, value} -> query_pairs("#{key}[#{field}]", value) end)
+
+  defp query_pairs(key, value), do: [{to_string(key), to_string(value)}]
 end
