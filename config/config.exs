@@ -3,13 +3,16 @@ import Config
 if Mix.env() == :dev do
   config :oapi_generator,
     default: [
+      processor: Polarex.Generator.Processor,
+      renderer: Polarex.Generator.Renderer,
       output: [
         field_casing: :snake,
         base_module: Polarex,
         default_client: Polarex.Support.Client,
         location: "lib/polarex",
         operation_subdirectory: "/operations/",
-        schema_subdirectory: "/schemas/"
+        schema_subdirectory: "/schemas/",
+        types: [error: {Polarex.Error, :t}]
       ]
     ]
 end

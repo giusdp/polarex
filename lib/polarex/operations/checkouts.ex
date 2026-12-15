@@ -16,32 +16,18 @@ defmodule Polarex.Checkouts do
 
   **Content Types**: `application/json`
   """
-  @spec checkouts_client_confirm(
+  @spec client_confirm(
           client_secret :: String.t(),
           body ::
             Polarex.CheckoutConfirmSharedPaymentToken.t() | Polarex.CheckoutConfirmStripe.t(),
           opts :: keyword
-        ) ::
-          {:ok, Polarex.CheckoutPublicConfirmed.t()}
-          | {:error,
-             Polarex.AlreadyActiveSubscriptionError.t()
-             | Polarex.CheckoutLocked.t()
-             | Polarex.DiscountRedemptionLimitReached.t()
-             | Polarex.ExpiredCheckoutError.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.NotOpenCheckout.t()
-             | Polarex.NotPermitted.t()
-             | Polarex.PaymentError.t()
-             | Polarex.PaymentNotReady.t()
-             | Polarex.ResourceNotFound.t()
-             | Polarex.SharedPaymentTokenError.t()
-             | Polarex.TrialAlreadyRedeemed.t()}
-  def checkouts_client_confirm(client_secret, body, opts \\ []) do
+        ) :: {:ok, Polarex.CheckoutPublicConfirmed.t()} | {:error, Polarex.Error.t()}
+  def client_confirm(client_secret, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [client_secret: client_secret, body: body],
-      call: {Polarex.Checkouts, :checkouts_client_confirm},
+      call: {Polarex.Checkouts, :client_confirm},
       url: "/v1/checkouts/client/#{client_secret}/confirm",
       body: body,
       method: :post,
@@ -77,19 +63,14 @@ defmodule Polarex.Checkouts do
 
   Get a checkout session by client secret.
   """
-  @spec checkouts_client_get(client_secret :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.CheckoutPublic.t()}
-          | {:error,
-             Polarex.ExpiredCheckoutError.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.NotPermitted.t()
-             | Polarex.ResourceNotFound.t()}
-  def checkouts_client_get(client_secret, opts \\ []) do
+  @spec client_get(client_secret :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.CheckoutPublic.t()} | {:error, Polarex.Error.t()}
+  def client_get(client_secret, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [client_secret: client_secret],
-      call: {Polarex.Checkouts, :checkouts_client_get},
+      call: {Polarex.Checkouts, :client_get},
       url: "/v1/checkouts/client/#{client_secret}",
       method: :get,
       response: [
@@ -112,29 +93,17 @@ defmodule Polarex.Checkouts do
 
   **Content Types**: `application/json`
   """
-  @spec checkouts_client_update(
+  @spec client_update(
           client_secret :: String.t(),
           body :: Polarex.CheckoutUpdatePublic.t(),
           opts :: keyword
-        ) ::
-          {:ok, Polarex.CheckoutPublic.t()}
-          | {:error,
-             Polarex.AlreadyActiveSubscriptionError.t()
-             | Polarex.CheckoutLocked.t()
-             | Polarex.DiscountRedemptionLimitReached.t()
-             | Polarex.ExpiredCheckoutError.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.NotOpenCheckout.t()
-             | Polarex.NotPermitted.t()
-             | Polarex.PaymentNotReady.t()
-             | Polarex.ResourceNotFound.t()
-             | Polarex.TrialAlreadyRedeemed.t()}
-  def checkouts_client_update(client_secret, body, opts \\ []) do
+        ) :: {:ok, Polarex.CheckoutPublic.t()} | {:error, Polarex.Error.t()}
+  def client_update(client_secret, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [client_secret: client_secret, body: body],
-      call: {Polarex.Checkouts, :checkouts_client_update},
+      call: {Polarex.Checkouts, :client_update},
       url: "/v1/checkouts/client/#{client_secret}",
       body: body,
       method: :patch,
@@ -171,16 +140,16 @@ defmodule Polarex.Checkouts do
 
   **Content Types**: `application/json`
   """
-  @spec checkouts_create(
+  @spec create(
           body :: Polarex.CheckoutProductsCreate.t() | Polarex.CheckoutProductsExternalCreate.t(),
           opts :: keyword
-        ) :: {:ok, Polarex.Checkout.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def checkouts_create(body, opts \\ []) do
+        ) :: {:ok, Polarex.Checkout.t()} | {:error, Polarex.Error.t()}
+  def create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.Checkouts, :checkouts_create},
+      call: {Polarex.Checkouts, :create},
       url: "/v1/checkouts/",
       body: body,
       method: :post,
@@ -201,15 +170,14 @@ defmodule Polarex.Checkouts do
 
   **Scopes**: `checkouts:read` `checkouts:write`
   """
-  @spec checkouts_get(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.Checkout.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def checkouts_get(id, opts \\ []) do
+  @spec get(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.Checkout.t()} | {:error, Polarex.Error.t()}
+  def get(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Checkouts, :checkouts_get},
+      call: {Polarex.Checkouts, :get},
       url: "/v1/checkouts/#{id}",
       method: :get,
       response: [
@@ -244,9 +212,9 @@ defmodule Polarex.Checkouts do
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
 
   """
-  @spec checkouts_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourceCheckout.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def checkouts_list(opts \\ []) do
+  @spec list(opts :: keyword) ::
+          {:ok, Polarex.ListResourceCheckout.t()} | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
 
     query =
@@ -267,7 +235,7 @@ defmodule Polarex.Checkouts do
 
     client.request(%{
       args: [],
-      call: {Polarex.Checkouts, :checkouts_list},
+      call: {Polarex.Checkouts, :list},
       url: "/v1/checkouts/",
       method: :get,
       query: query,
@@ -290,23 +258,14 @@ defmodule Polarex.Checkouts do
 
   **Content Types**: `application/json`
   """
-  @spec checkouts_update(id :: String.t(), body :: Polarex.CheckoutUpdate.t(), opts :: keyword) ::
-          {:ok, Polarex.Checkout.t()}
-          | {:error,
-             Polarex.AlreadyActiveSubscriptionError.t()
-             | Polarex.DiscountRedemptionLimitReached.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.NotOpenCheckout.t()
-             | Polarex.NotPermitted.t()
-             | Polarex.PaymentNotReady.t()
-             | Polarex.ResourceNotFound.t()
-             | Polarex.TrialAlreadyRedeemed.t()}
-  def checkouts_update(id, body, opts \\ []) do
+  @spec update(id :: String.t(), body :: Polarex.CheckoutUpdate.t(), opts :: keyword) ::
+          {:ok, Polarex.Checkout.t()} | {:error, Polarex.Error.t()}
+  def update(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id, body: body],
-      call: {Polarex.Checkouts, :checkouts_update},
+      call: {Polarex.Checkouts, :update},
       url: "/v1/checkouts/#{id}",
       body: body,
       method: :patch,

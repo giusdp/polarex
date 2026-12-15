@@ -16,7 +16,7 @@ defmodule Polarex.CustomFields do
 
   **Content Types**: `application/json`
   """
-  @spec custom_fields_create(
+  @spec create(
           body ::
             Polarex.CustomFieldCreateCheckbox.t()
             | Polarex.CustomFieldCreateDate.t()
@@ -31,13 +31,13 @@ defmodule Polarex.CustomFields do
            | Polarex.CustomFieldNumber.t()
            | Polarex.CustomFieldSelect.t()
            | Polarex.CustomFieldText.t()}
-          | {:error, Polarex.HTTPValidationError.t()}
-  def custom_fields_create(body, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.CustomFields, :custom_fields_create},
+      call: {Polarex.CustomFields, :create},
       url: "/v1/custom-fields/",
       body: body,
       method: :post,
@@ -75,14 +75,13 @@ defmodule Polarex.CustomFields do
 
   **Scopes**: `custom_fields:write`
   """
-  @spec custom_fields_delete(id :: String.t(), opts :: keyword) ::
-          :ok | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def custom_fields_delete(id, opts \\ []) do
+  @spec delete(id :: String.t(), opts :: keyword) :: {:ok, nil} | {:error, Polarex.Error.t()}
+  def delete(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.CustomFields, :custom_fields_delete},
+      call: {Polarex.CustomFields, :delete},
       url: "/v1/custom-fields/#{id}",
       method: :delete,
       response: [
@@ -101,20 +100,20 @@ defmodule Polarex.CustomFields do
 
   **Scopes**: `custom_fields:read` `custom_fields:write`
   """
-  @spec custom_fields_get(id :: String.t(), opts :: keyword) ::
+  @spec get(id :: String.t(), opts :: keyword) ::
           {:ok,
            Polarex.CustomFieldCheckbox.t()
            | Polarex.CustomFieldDate.t()
            | Polarex.CustomFieldNumber.t()
            | Polarex.CustomFieldSelect.t()
            | Polarex.CustomFieldText.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def custom_fields_get(id, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def get(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.CustomFields, :custom_fields_get},
+      call: {Polarex.CustomFields, :get},
       url: "/v1/custom-fields/#{id}",
       method: :get,
       response: [
@@ -153,9 +152,9 @@ defmodule Polarex.CustomFields do
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
 
   """
-  @spec custom_fields_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourceCustomField.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def custom_fields_list(opts \\ []) do
+  @spec list(opts :: keyword) ::
+          {:ok, Polarex.ListResourceCustomField.t()} | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
 
     query =
@@ -172,7 +171,7 @@ defmodule Polarex.CustomFields do
 
     client.request(%{
       args: [],
-      call: {Polarex.CustomFields, :custom_fields_list},
+      call: {Polarex.CustomFields, :list},
       url: "/v1/custom-fields/",
       method: :get,
       query: query,
@@ -195,7 +194,7 @@ defmodule Polarex.CustomFields do
 
   **Content Types**: `application/json`
   """
-  @spec custom_fields_update(
+  @spec update(
           id :: String.t(),
           body ::
             Polarex.CustomFieldUpdateCheckbox.t()
@@ -211,13 +210,13 @@ defmodule Polarex.CustomFields do
            | Polarex.CustomFieldNumber.t()
            | Polarex.CustomFieldSelect.t()
            | Polarex.CustomFieldText.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def custom_fields_update(id, body, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def update(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id, body: body],
-      call: {Polarex.CustomFields, :custom_fields_update},
+      call: {Polarex.CustomFields, :update},
       url: "/v1/custom-fields/#{id}",
       body: body,
       method: :patch,

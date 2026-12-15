@@ -12,15 +12,15 @@ defmodule Polarex.Events do
 
   **Scopes**: `events:read` `events:write`
   """
-  @spec events_get(id :: String.t(), opts :: keyword) ::
+  @spec get(id :: String.t(), opts :: keyword) ::
           {:ok, map | Polarex.MeterCreditEvent.t() | Polarex.UserEvent.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def events_get(id, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def get(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Events, :events_get},
+      call: {Polarex.Events, :get},
       url: "/v1/events/#{id}",
       method: :get,
       response: [
@@ -43,15 +43,14 @@ defmodule Polarex.Events do
 
   **Content Types**: `application/json`
   """
-  @spec events_ingest(body :: Polarex.EventsIngest.t(), opts :: keyword) ::
-          {:ok, Polarex.EventsIngestResponse.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.NotPermitted.t()}
-  def events_ingest(body, opts \\ []) do
+  @spec ingest(body :: Polarex.EventsIngest.t(), opts :: keyword) ::
+          {:ok, Polarex.EventsIngestResponse.t()} | {:error, Polarex.Error.t()}
+  def ingest(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.Events, :events_ingest},
+      call: {Polarex.Events, :ingest},
       url: "/v1/events/ingest",
       body: body,
       method: :post,
@@ -92,10 +91,10 @@ defmodule Polarex.Events do
     * `metadata`: Filter by metadata key-value pairs. It uses the `deepObject` style, e.g. `?metadata[key]=value`.
 
   """
-  @spec events_list(opts :: keyword) ::
+  @spec list(opts :: keyword) ::
           {:ok, Polarex.ListResourceEvent.t() | Polarex.ListResourceWithCursorPaginationEvent.t()}
-          | {:error, Polarex.HTTPValidationError.t()}
-  def events_list(opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
 
     query =
@@ -120,7 +119,7 @@ defmodule Polarex.Events do
 
     client.request(%{
       args: [],
-      call: {Polarex.Events, :events_list},
+      call: {Polarex.Events, :list},
       url: "/v1/events/",
       method: :get,
       query: query,
@@ -153,9 +152,9 @@ defmodule Polarex.Events do
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
 
   """
-  @spec events_list_names(opts :: keyword) ::
-          {:ok, Polarex.ListResourceEventName.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def events_list_names(opts \\ []) do
+  @spec list_names(opts :: keyword) ::
+          {:ok, Polarex.ListResourceEventName.t()} | {:error, Polarex.Error.t()}
+  def list_names(opts \\ []) do
     client = opts[:client] || @default_client
 
     query =
@@ -172,7 +171,7 @@ defmodule Polarex.Events do
 
     client.request(%{
       args: [],
-      call: {Polarex.Events, :events_list_names},
+      call: {Polarex.Events, :list_names},
       url: "/v1/events/names",
       method: :get,
       query: query,

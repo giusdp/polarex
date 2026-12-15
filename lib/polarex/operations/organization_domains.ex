@@ -19,23 +19,14 @@ defmodule Polarex.OrganizationDomains do
 
   **Content Types**: `application/json`
   """
-  @spec organization_domains_create(
-          id :: String.t(),
-          body :: Polarex.OrganizationDomainCreate.t(),
-          opts :: keyword
-        ) ::
-          {:ok, Polarex.OrganizationDomain.t()}
-          | {:error,
-             Polarex.HTTPValidationError.t()
-             | Polarex.NotPermitted.t()
-             | Polarex.OrganizationDomainAlreadyExists.t()
-             | Polarex.ResourceNotFound.t()}
-  def organization_domains_create(id, body, opts \\ []) do
+  @spec create(id :: String.t(), body :: Polarex.OrganizationDomainCreate.t(), opts :: keyword) ::
+          {:ok, Polarex.OrganizationDomain.t()} | {:error, Polarex.Error.t()}
+  def create(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id, body: body],
-      call: {Polarex.OrganizationDomains, :organization_domains_create},
+      call: {Polarex.OrganizationDomains, :create},
       url: "/v1/organizations/#{id}/domains/",
       body: body,
       method: :post,
@@ -61,19 +52,14 @@ defmodule Polarex.OrganizationDomains do
 
   **Scopes**: `organizations:write`
   """
-  @spec organization_domains_delete(domain_id :: String.t(), id :: String.t(), opts :: keyword) ::
-          :ok
-          | {:error,
-             Polarex.HTTPValidationError.t()
-             | Polarex.NotPermitted.t()
-             | Polarex.OrganizationDomainRequiredBySSO.t()
-             | Polarex.ResourceNotFound.t()}
-  def organization_domains_delete(domain_id, id, opts \\ []) do
+  @spec delete(domain_id :: String.t(), id :: String.t(), opts :: keyword) ::
+          {:ok, nil} | {:error, Polarex.Error.t()}
+  def delete(domain_id, id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [domain_id: domain_id, id: id],
-      call: {Polarex.OrganizationDomains, :organization_domains_delete},
+      call: {Polarex.OrganizationDomains, :delete},
       url: "/v1/organizations/#{id}/domains/#{domain_id}",
       method: :delete,
       response: [
@@ -100,19 +86,15 @@ defmodule Polarex.OrganizationDomains do
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
 
   """
-  @spec organization_domains_list(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.ListResourceOrganizationDomain.t()}
-          | {:error,
-             Polarex.HTTPValidationError.t()
-             | Polarex.NotPermitted.t()
-             | Polarex.ResourceNotFound.t()}
-  def organization_domains_list(id, opts \\ []) do
+  @spec list(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.ListResourceOrganizationDomain.t()} | {:error, Polarex.Error.t()}
+  def list(id, opts \\ []) do
     client = opts[:client] || @default_client
     query = Keyword.take(opts, [:limit, :page])
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.OrganizationDomains, :organization_domains_list},
+      call: {Polarex.OrganizationDomains, :list},
       url: "/v1/organizations/#{id}/domains/",
       method: :get,
       query: query,
@@ -138,20 +120,14 @@ defmodule Polarex.OrganizationDomains do
 
   **Scopes**: `organizations:write`
   """
-  @spec organization_domains_verify(domain_id :: String.t(), id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.OrganizationDomain.t()}
-          | {:error,
-             Polarex.HTTPValidationError.t()
-             | Polarex.NotPermitted.t()
-             | Polarex.OrganizationDomainVerificationFailed.t()
-             | Polarex.OrganizationDomainVerifiedElsewhere.t()
-             | Polarex.ResourceNotFound.t()}
-  def organization_domains_verify(domain_id, id, opts \\ []) do
+  @spec verify(domain_id :: String.t(), id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.OrganizationDomain.t()} | {:error, Polarex.Error.t()}
+  def verify(domain_id, id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [domain_id: domain_id, id: id],
-      call: {Polarex.OrganizationDomains, :organization_domains_verify},
+      call: {Polarex.OrganizationDomains, :verify},
       url: "/v1/organizations/#{id}/domains/#{domain_id}/verify",
       method: :post,
       response: [

@@ -1,6 +1,6 @@
-defmodule Polarex.Clients do
+defmodule Polarex.Oauth2.Clients do
   @moduledoc """
-  Provides API endpoints related to clients
+  Provides API endpoints related to oauth2/clients
   """
 
   @default_client Polarex.Support.Client
@@ -14,16 +14,14 @@ defmodule Polarex.Clients do
 
   **Content Types**: `application/json`
   """
-  @spec oauth2_clients_oauth2_create_client(
-          body :: Polarex.OAuth2ClientConfiguration.t(),
-          opts :: keyword
-        ) :: {:ok, map} | {:error, Polarex.HTTPValidationError.t()}
-  def oauth2_clients_oauth2_create_client(body, opts \\ []) do
+  @spec create(body :: Polarex.OAuth2ClientConfiguration.t(), opts :: keyword) ::
+          {:ok, map} | {:error, Polarex.Error.t()}
+  def create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.Clients, :oauth2_clients_oauth2_create_client},
+      call: {Polarex.Oauth2.Clients, :create},
       url: "/v1/oauth2/register",
       body: body,
       method: :post,
@@ -38,14 +36,14 @@ defmodule Polarex.Clients do
 
   Delete an OAuth2 client.
   """
-  @spec oauth2_clients_oauth2_delete_client(client_id :: String.t(), opts :: keyword) ::
-          :ok | {:error, Polarex.HTTPValidationError.t()}
-  def oauth2_clients_oauth2_delete_client(client_id, opts \\ []) do
+  @spec delete(client_id :: String.t(), opts :: keyword) ::
+          {:ok, nil} | {:error, Polarex.Error.t()}
+  def delete(client_id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [client_id: client_id],
-      call: {Polarex.Clients, :oauth2_clients_oauth2_delete_client},
+      call: {Polarex.Oauth2.Clients, :delete},
       url: "/v1/oauth2/register/#{client_id}",
       method: :delete,
       response: [{204, :null}, {422, {Polarex.HTTPValidationError, :t}}],
@@ -58,14 +56,13 @@ defmodule Polarex.Clients do
 
   Get an OAuth2 client by Client ID.
   """
-  @spec oauth2_clients_oauth2_get_client(client_id :: String.t(), opts :: keyword) ::
-          {:ok, map} | {:error, Polarex.HTTPValidationError.t()}
-  def oauth2_clients_oauth2_get_client(client_id, opts \\ []) do
+  @spec get(client_id :: String.t(), opts :: keyword) :: {:ok, map} | {:error, Polarex.Error.t()}
+  def get(client_id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [client_id: client_id],
-      call: {Polarex.Clients, :oauth2_clients_oauth2_get_client},
+      call: {Polarex.Oauth2.Clients, :get},
       url: "/v1/oauth2/register/#{client_id}",
       method: :get,
       response: [{200, :map}, {422, {Polarex.HTTPValidationError, :t}}],
@@ -82,17 +79,17 @@ defmodule Polarex.Clients do
 
   **Content Types**: `application/json`
   """
-  @spec oauth2_clients_oauth2_update_client(
+  @spec update(
           client_id :: String.t(),
           body :: Polarex.OAuth2ClientConfigurationUpdate.t(),
           opts :: keyword
-        ) :: {:ok, map} | {:error, Polarex.HTTPValidationError.t()}
-  def oauth2_clients_oauth2_update_client(client_id, body, opts \\ []) do
+        ) :: {:ok, map} | {:error, Polarex.Error.t()}
+  def update(client_id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [client_id: client_id, body: body],
-      call: {Polarex.Clients, :oauth2_clients_oauth2_update_client},
+      call: {Polarex.Oauth2.Clients, :update},
       url: "/v1/oauth2/register/#{client_id}",
       body: body,
       method: :put,

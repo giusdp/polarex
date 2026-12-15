@@ -28,9 +28,8 @@ defmodule Polarex.Metrics do
     * `metrics`: List of metric slugs to focus on. When provided, only the queries needed for these metrics will be executed, improving performance. If not provided, all metrics are returned.
 
   """
-  @spec metrics_get(opts :: keyword) ::
-          {:ok, Polarex.MetricsResponse.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def metrics_get(opts \\ []) do
+  @spec get(opts :: keyword) :: {:ok, Polarex.MetricsResponse.t()} | {:error, Polarex.Error.t()}
+  def get(opts \\ []) do
     client = opts[:client] || @default_client
 
     query =
@@ -49,7 +48,7 @@ defmodule Polarex.Metrics do
 
     client.request(%{
       args: [],
-      call: {Polarex.Metrics, :metrics_get},
+      call: {Polarex.Metrics, :get},
       url: "/v1/metrics/",
       method: :get,
       query: query,
@@ -65,13 +64,13 @@ defmodule Polarex.Metrics do
 
   **Scopes**: `metrics:read`
   """
-  @spec metrics_limits(opts :: keyword) :: {:ok, Polarex.MetricsLimits.t()} | :error
-  def metrics_limits(opts \\ []) do
+  @spec limits(opts :: keyword) :: {:ok, Polarex.MetricsLimits.t()} | {:error, Polarex.Error.t()}
+  def limits(opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [],
-      call: {Polarex.Metrics, :metrics_limits},
+      call: {Polarex.Metrics, :limits},
       url: "/v1/metrics/limits",
       method: :get,
       response: [{200, {Polarex.MetricsLimits, :t}}],

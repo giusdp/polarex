@@ -12,15 +12,15 @@ defmodule Polarex.Payments do
 
   **Scopes**: `payments:read`
   """
-  @spec payments_get(id :: String.t(), opts :: keyword) ::
+  @spec get(id :: String.t(), opts :: keyword) ::
           {:ok, Polarex.CardPayment.t() | Polarex.GenericPayment.t() | Polarex.KrCardPayment.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def payments_get(id, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def get(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Payments, :payments_get},
+      call: {Polarex.Payments, :get},
       url: "/v1/payments/#{id}",
       method: :get,
       response: [
@@ -55,9 +55,9 @@ defmodule Polarex.Payments do
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
 
   """
-  @spec payments_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourcePayment.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def payments_list(opts \\ []) do
+  @spec list(opts :: keyword) ::
+          {:ok, Polarex.ListResourcePayment.t()} | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
 
     query =
@@ -76,7 +76,7 @@ defmodule Polarex.Payments do
 
     client.request(%{
       args: [],
-      call: {Polarex.Payments, :payments_list},
+      call: {Polarex.Payments, :list},
       url: "/v1/payments/",
       method: :get,
       query: query,

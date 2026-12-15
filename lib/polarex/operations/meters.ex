@@ -16,14 +16,14 @@ defmodule Polarex.Meters do
 
   **Content Types**: `application/json`
   """
-  @spec meters_create(body :: Polarex.MeterCreate.t(), opts :: keyword) ::
-          {:ok, Polarex.Meter.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def meters_create(body, opts \\ []) do
+  @spec create(body :: Polarex.MeterCreate.t(), opts :: keyword) ::
+          {:ok, Polarex.Meter.t()} | {:error, Polarex.Error.t()}
+  def create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.Meters, :meters_create},
+      call: {Polarex.Meters, :create},
       url: "/v1/meters/",
       body: body,
       method: :post,
@@ -40,15 +40,14 @@ defmodule Polarex.Meters do
 
   **Scopes**: `meters:read` `meters:write`
   """
-  @spec meters_get(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.Meter.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def meters_get(id, opts \\ []) do
+  @spec get(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.Meter.t()} | {:error, Polarex.Error.t()}
+  def get(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Meters, :meters_get},
+      call: {Polarex.Meters, :get},
       url: "/v1/meters/#{id}",
       method: :get,
       response: [
@@ -67,18 +66,14 @@ defmodule Polarex.Meters do
 
   **Scopes**: `meters:read` `meters:write`
   """
-  @spec meters_get_external(external_id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.Meter.t()}
-          | {:error,
-             Polarex.AmbiguousExternalMeterID.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.ResourceNotFound.t()}
-  def meters_get_external(external_id, opts \\ []) do
+  @spec get_external(external_id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.Meter.t()} | {:error, Polarex.Error.t()}
+  def get_external(external_id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [external_id: external_id],
-      call: {Polarex.Meters, :meters_get_external},
+      call: {Polarex.Meters, :get_external},
       url: "/v1/meters/external/#{external_id}",
       method: :get,
       response: [
@@ -112,9 +107,9 @@ defmodule Polarex.Meters do
     * `metadata`: Filter by metadata key-value pairs. It uses the `deepObject` style, e.g. `?metadata[key]=value`.
 
   """
-  @spec meters_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourceMeter.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def meters_list(opts \\ []) do
+  @spec list(opts :: keyword) ::
+          {:ok, Polarex.ListResourceMeter.t()} | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
 
     query =
@@ -133,7 +128,7 @@ defmodule Polarex.Meters do
 
     client.request(%{
       args: [],
-      call: {Polarex.Meters, :meters_list},
+      call: {Polarex.Meters, :list},
       url: "/v1/meters/",
       method: :get,
       query: query,
@@ -161,10 +156,9 @@ defmodule Polarex.Meters do
     * `metadata`: Filter by metadata key-value pairs. It uses the `deepObject` style, e.g. `?metadata[key]=value`.
 
   """
-  @spec meters_quantities(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.MeterQuantities.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def meters_quantities(id, opts \\ []) do
+  @spec quantities(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.MeterQuantities.t()} | {:error, Polarex.Error.t()}
+  def quantities(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     query =
@@ -181,7 +175,7 @@ defmodule Polarex.Meters do
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Meters, :meters_quantities},
+      call: {Polarex.Meters, :quantities},
       url: "/v1/meters/#{id}/quantities",
       method: :get,
       query: query,
@@ -205,15 +199,14 @@ defmodule Polarex.Meters do
 
   **Content Types**: `application/json`
   """
-  @spec meters_update(id :: String.t(), body :: Polarex.MeterUpdate.t(), opts :: keyword) ::
-          {:ok, Polarex.Meter.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def meters_update(id, body, opts \\ []) do
+  @spec update(id :: String.t(), body :: Polarex.MeterUpdate.t(), opts :: keyword) ::
+          {:ok, Polarex.Meter.t()} | {:error, Polarex.Error.t()}
+  def update(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id, body: body],
-      call: {Polarex.Meters, :meters_update},
+      call: {Polarex.Meters, :update},
       url: "/v1/meters/#{id}",
       body: body,
       method: :patch,

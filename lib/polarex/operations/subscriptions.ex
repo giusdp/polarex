@@ -6,177 +6,6 @@ defmodule Polarex.Subscriptions do
   @default_client Polarex.Support.Client
 
   @doc """
-  Cancel Subscription
-
-  Cancel a subscription of the authenticated customer.
-  """
-  @spec customer_portal_subscriptions_cancel(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.CustomerSubscription.t()}
-          | {:error,
-             Polarex.AlreadyCanceledSubscription.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.ResourceNotFound.t()}
-  def customer_portal_subscriptions_cancel(id, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [id: id],
-      call: {Polarex.Subscriptions, :customer_portal_subscriptions_cancel},
-      url: "/v1/customer-portal/subscriptions/#{id}",
-      method: :delete,
-      response: [
-        {200, {Polarex.CustomerSubscription, :t}},
-        {403, {Polarex.AlreadyCanceledSubscription, :t}},
-        {404, {Polarex.ResourceNotFound, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Get Subscription
-
-  Get a subscription for the authenticated customer.
-
-  **Scopes**: `customer_portal:read` `customer_portal:write`
-  """
-  @spec customer_portal_subscriptions_get(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.CustomerSubscription.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def customer_portal_subscriptions_get(id, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [id: id],
-      call: {Polarex.Subscriptions, :customer_portal_subscriptions_get},
-      url: "/v1/customer-portal/subscriptions/#{id}",
-      method: :get,
-      response: [
-        {200, {Polarex.CustomerSubscription, :t}},
-        {404, {Polarex.ResourceNotFound, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  List Subscriptions
-
-  List subscriptions of the authenticated customer.
-
-  **Scopes**: `customer_portal:read` `customer_portal:write`
-
-  ## Options
-
-    * `product_id`: Filter by product ID.
-    * `active`: Filter by active or cancelled subscription.
-    * `query`: Search by product or organization name.
-    * `page`: Page number, defaults to 1.
-    * `limit`: Size of a page, defaults to 10. Maximum is 100.
-    * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
-
-  """
-  @spec customer_portal_subscriptions_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourceCustomerSubscription.t()}
-          | {:error, Polarex.HTTPValidationError.t()}
-  def customer_portal_subscriptions_list(opts \\ []) do
-    client = opts[:client] || @default_client
-    query = Keyword.take(opts, [:active, :limit, :page, :product_id, :query, :sorting])
-
-    client.request(%{
-      args: [],
-      call: {Polarex.Subscriptions, :customer_portal_subscriptions_list},
-      url: "/v1/customer-portal/subscriptions/",
-      method: :get,
-      query: query,
-      response: [
-        {200, {Polarex.ListResourceCustomerSubscription, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Update Subscription
-
-  Update a subscription of the authenticated customer.
-
-  ## Request Body
-
-  **Content Types**: `application/json`
-  """
-  @spec customer_portal_subscriptions_update(
-          id :: String.t(),
-          body ::
-            Polarex.CustomerSubscriptionCancel.t()
-            | Polarex.CustomerSubscriptionPause.t()
-            | Polarex.CustomerSubscriptionResume.t()
-            | Polarex.CustomerSubscriptionUpdateClear.t()
-            | Polarex.CustomerSubscriptionUpdateProduct.t()
-            | Polarex.CustomerSubscriptionUpdateSeats.t()
-            | Polarex.CustomerSubscriptionUpdateUnits.t(),
-          opts :: keyword
-        ) ::
-          {:ok, Polarex.CustomerSubscription.t()}
-          | {:error,
-             Polarex.AlreadyCanceledSubscription.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.PauseResumeNotAllowed.t()
-             | Polarex.PaymentFailed.t()
-             | Polarex.PaymentMethodRequired.t()
-             | Polarex.ResourceNotFound.t()
-             | Polarex.SubscriptionNotScheduledToCancel.t()
-             | Polarex.UpdateSubscriptionPlanNotAllowed.t()
-             | Polarex.UpdateSubscriptionSeatsNotAllowed.t()
-             | Polarex.UpdateSubscriptionUnitsNotAllowed.t()}
-  def customer_portal_subscriptions_update(id, body, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [id: id, body: body],
-      call: {Polarex.Subscriptions, :customer_portal_subscriptions_update},
-      url: "/v1/customer-portal/subscriptions/#{id}",
-      body: body,
-      method: :patch,
-      request: [
-        {"application/json",
-         {:union,
-          [
-            {Polarex.CustomerSubscriptionCancel, :t},
-            {Polarex.CustomerSubscriptionPause, :t},
-            {Polarex.CustomerSubscriptionResume, :t},
-            {Polarex.CustomerSubscriptionUpdateClear, :t},
-            {Polarex.CustomerSubscriptionUpdateProduct, :t},
-            {Polarex.CustomerSubscriptionUpdateSeats, :t},
-            {Polarex.CustomerSubscriptionUpdateUnits, :t}
-          ]}}
-      ],
-      response: [
-        {200, {Polarex.CustomerSubscription, :t}},
-        {402, {Polarex.PaymentFailed, :t}},
-        {403,
-         {:union,
-          [
-            {Polarex.AlreadyCanceledSubscription, :t},
-            {Polarex.PauseResumeNotAllowed, :t},
-            {Polarex.UpdateSubscriptionPlanNotAllowed, :t},
-            {Polarex.UpdateSubscriptionSeatsNotAllowed, :t},
-            {Polarex.UpdateSubscriptionUnitsNotAllowed, :t}
-          ]}},
-        {404, {Polarex.ResourceNotFound, :t}},
-        {409,
-         {:union,
-          [{Polarex.PaymentMethodRequired, :t}, {Polarex.SubscriptionNotScheduledToCancel, :t}]}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
   Create Subscription
 
   Create a subscription programmatically.
@@ -196,24 +25,19 @@ defmodule Polarex.Subscriptions do
 
   **Content Types**: `application/json`
   """
-  @spec subscriptions_create(
+  @spec create(
           body ::
             Polarex.SubscriptionCreateCustomer.t()
             | Polarex.SubscriptionCreateExternal.t()
             | Polarex.SubscriptionCreateExternalCustomer.t(),
           opts :: keyword
-        ) ::
-          {:ok, Polarex.Subscription.t()}
-          | {:error,
-             Polarex.AlreadyActiveSubscription.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.TrialAlreadyRedeemed.t()}
-  def subscriptions_create(body, opts \\ []) do
+        ) :: {:ok, Polarex.Subscription.t()} | {:error, Polarex.Error.t()}
+  def create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.Subscriptions, :subscriptions_create},
+      call: {Polarex.Subscriptions, :create},
       url: "/v1/subscriptions/",
       body: body,
       method: :post,
@@ -243,15 +67,14 @@ defmodule Polarex.Subscriptions do
 
   **Scopes**: `subscriptions:read` `subscriptions:write`
   """
-  @spec subscriptions_get(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.Subscription.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def subscriptions_get(id, opts \\ []) do
+  @spec get(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.Subscription.t()} | {:error, Polarex.Error.t()}
+  def get(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Subscriptions, :subscriptions_get},
+      call: {Polarex.Subscriptions, :get},
       url: "/v1/subscriptions/#{id}",
       method: :get,
       response: [
@@ -293,9 +116,9 @@ defmodule Polarex.Subscriptions do
     * `metadata`: Filter by metadata key-value pairs. It uses the `deepObject` style, e.g. `?metadata[key]=value`.
 
   """
-  @spec subscriptions_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourceSubscription.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def subscriptions_list(opts \\ []) do
+  @spec list(opts :: keyword) ::
+          {:ok, Polarex.ListResourceSubscription.t()} | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
 
     query =
@@ -323,7 +146,7 @@ defmodule Polarex.Subscriptions do
 
     client.request(%{
       args: [],
-      call: {Polarex.Subscriptions, :subscriptions_list},
+      call: {Polarex.Subscriptions, :list},
       url: "/v1/subscriptions/",
       method: :get,
       query: query,
@@ -342,19 +165,14 @@ defmodule Polarex.Subscriptions do
 
   **Scopes**: `subscriptions:write`
   """
-  @spec subscriptions_revoke(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.Subscription.t()}
-          | {:error,
-             Polarex.AlreadyCanceledSubscription.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.ResourceNotFound.t()
-             | Polarex.SubscriptionLocked.t()}
-  def subscriptions_revoke(id, opts \\ []) do
+  @spec revoke(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.Subscription.t()} | {:error, Polarex.Error.t()}
+  def revoke(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Subscriptions, :subscriptions_revoke},
+      call: {Polarex.Subscriptions, :revoke},
       url: "/v1/subscriptions/#{id}",
       method: :delete,
       response: [
@@ -379,7 +197,7 @@ defmodule Polarex.Subscriptions do
 
   **Content Types**: `application/json`
   """
-  @spec subscriptions_update(
+  @spec update(
           id :: String.t(),
           body ::
             Polarex.SubscriptionCancel.t()
@@ -392,24 +210,13 @@ defmodule Polarex.Subscriptions do
             | Polarex.SubscriptionUpdateSeats.t()
             | Polarex.SubscriptionUpdateUnits.t(),
           opts :: keyword
-        ) ::
-          {:ok, Polarex.Subscription.t()}
-          | {:error,
-             Polarex.AlreadyCanceledSubscription.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.InactiveSubscription.t()
-             | Polarex.PaymentActionRequired.t()
-             | Polarex.PaymentFailed.t()
-             | Polarex.PaymentNotReady.t()
-             | Polarex.ResourceNotFound.t()
-             | Polarex.SubscriptionLocked.t()
-             | Polarex.SubscriptionNotScheduledToCancel.t()}
-  def subscriptions_update(id, body, opts \\ []) do
+        ) :: {:ok, Polarex.Subscription.t()} | {:error, Polarex.Error.t()}
+  def update(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id, body: body],
-      call: {Polarex.Subscriptions, :subscriptions_update},
+      call: {Polarex.Subscriptions, :update},
       url: "/v1/subscriptions/#{id}",
       body: body,
       method: :patch,

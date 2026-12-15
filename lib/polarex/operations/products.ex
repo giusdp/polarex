@@ -16,18 +16,16 @@ defmodule Polarex.Products do
 
   **Content Types**: `application/json`
   """
-  @spec products_create(
+  @spec create(
           body :: Polarex.ProductCreateOneTime.t() | Polarex.ProductCreateRecurring.t(),
           opts :: keyword
-        ) ::
-          {:ok, Polarex.Product.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.NotPermitted.t()}
-  def products_create(body, opts \\ []) do
+        ) :: {:ok, Polarex.Product.t()} | {:error, Polarex.Error.t()}
+  def create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.Products, :products_create},
+      call: {Polarex.Products, :create},
       url: "/v1/products/",
       body: body,
       method: :post,
@@ -54,19 +52,13 @@ defmodule Polarex.Products do
 
   **Scopes**: `products:write`
   """
-  @spec products_delete(id :: String.t(), opts :: keyword) ::
-          :ok
-          | {:error,
-             Polarex.HTTPValidationError.t()
-             | Polarex.NotPermitted.t()
-             | Polarex.ProductNotDeletable.t()
-             | Polarex.ResourceNotFound.t()}
-  def products_delete(id, opts \\ []) do
+  @spec delete(id :: String.t(), opts :: keyword) :: {:ok, nil} | {:error, Polarex.Error.t()}
+  def delete(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Products, :products_delete},
+      call: {Polarex.Products, :delete},
       url: "/v1/products/#{id}",
       method: :delete,
       response: [
@@ -87,15 +79,14 @@ defmodule Polarex.Products do
 
   **Scopes**: `products:read` `products:write`
   """
-  @spec products_get(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.Product.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def products_get(id, opts \\ []) do
+  @spec get(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.Product.t()} | {:error, Polarex.Error.t()}
+  def get(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Products, :products_get},
+      call: {Polarex.Products, :get},
       url: "/v1/products/#{id}",
       method: :get,
       response: [
@@ -133,9 +124,9 @@ defmodule Polarex.Products do
     * `metadata`: Filter by metadata key-value pairs. It uses the `deepObject` style, e.g. `?metadata[key]=value`.
 
   """
-  @spec products_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourceProduct.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def products_list(opts \\ []) do
+  @spec list(opts :: keyword) ::
+          {:ok, Polarex.ListResourceProduct.t()} | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
 
     query =
@@ -159,7 +150,7 @@ defmodule Polarex.Products do
 
     client.request(%{
       args: [],
-      call: {Polarex.Products, :products_list},
+      call: {Polarex.Products, :list},
       url: "/v1/products/",
       method: :get,
       query: query,
@@ -182,18 +173,14 @@ defmodule Polarex.Products do
 
   **Content Types**: `application/json`
   """
-  @spec products_update(id :: String.t(), body :: Polarex.ProductUpdate.t(), opts :: keyword) ::
-          {:ok, Polarex.Product.t()}
-          | {:error,
-             Polarex.HTTPValidationError.t()
-             | Polarex.NotPermitted.t()
-             | Polarex.ResourceNotFound.t()}
-  def products_update(id, body, opts \\ []) do
+  @spec update(id :: String.t(), body :: Polarex.ProductUpdate.t(), opts :: keyword) ::
+          {:ok, Polarex.Product.t()} | {:error, Polarex.Error.t()}
+  def update(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id, body: body],
-      call: {Polarex.Products, :products_update},
+      call: {Polarex.Products, :update},
       url: "/v1/products/#{id}",
       body: body,
       method: :patch,
@@ -219,22 +206,17 @@ defmodule Polarex.Products do
 
   **Content Types**: `application/json`
   """
-  @spec products_update_benefits(
+  @spec update_benefits(
           id :: String.t(),
           body :: Polarex.ProductBenefitsUpdate.t(),
           opts :: keyword
-        ) ::
-          {:ok, Polarex.Product.t()}
-          | {:error,
-             Polarex.HTTPValidationError.t()
-             | Polarex.NotPermitted.t()
-             | Polarex.ResourceNotFound.t()}
-  def products_update_benefits(id, body, opts \\ []) do
+        ) :: {:ok, Polarex.Product.t()} | {:error, Polarex.Error.t()}
+  def update_benefits(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id, body: body],
-      call: {Polarex.Products, :products_update_benefits},
+      call: {Polarex.Products, :update_benefits},
       url: "/v1/products/#{id}/benefits",
       body: body,
       method: :post,

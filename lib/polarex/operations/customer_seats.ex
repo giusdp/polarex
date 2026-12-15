@@ -16,14 +16,14 @@ defmodule Polarex.CustomerSeats do
 
   **Content Types**: `application/json`
   """
-  @spec customer_seats_assign_seat(body :: Polarex.SeatAssign.t(), opts :: keyword) ::
-          {:ok, Polarex.CustomerSeat.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def customer_seats_assign_seat(body, opts \\ []) do
+  @spec assign(body :: Polarex.SeatAssign.t(), opts :: keyword) ::
+          {:ok, Polarex.CustomerSeat.t()} | {:error, Polarex.Error.t()}
+  def assign(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.CustomerSeats, :customer_seats_assign_seat},
+      call: {Polarex.CustomerSeats, :assign},
       url: "/v1/customer-seats",
       body: body,
       method: :post,
@@ -49,14 +49,14 @@ defmodule Polarex.CustomerSeats do
 
   **Content Types**: `application/json`
   """
-  @spec customer_seats_claim_seat(body :: Polarex.SeatClaim.t(), opts :: keyword) ::
-          {:ok, Polarex.CustomerSeatClaimResponse.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def customer_seats_claim_seat(body, opts \\ []) do
+  @spec claim(body :: Polarex.SeatClaim.t(), opts :: keyword) ::
+          {:ok, Polarex.CustomerSeatClaimResponse.t()} | {:error, Polarex.Error.t()}
+  def claim(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.CustomerSeats, :customer_seats_claim_seat},
+      call: {Polarex.CustomerSeats, :claim},
       url: "/v1/customer-seats/claim",
       body: body,
       method: :post,
@@ -76,14 +76,14 @@ defmodule Polarex.CustomerSeats do
 
   Get claim information for a customer seat invitation.
   """
-  @spec customer_seats_get_claim_info(invitation_token :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.SeatClaimInfo.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def customer_seats_get_claim_info(invitation_token, opts \\ []) do
+  @spec get_claim_info(invitation_token :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.SeatClaimInfo.t()} | {:error, Polarex.Error.t()}
+  def get_claim_info(invitation_token, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [invitation_token: invitation_token],
-      call: {Polarex.CustomerSeats, :customer_seats_get_claim_info},
+      call: {Polarex.CustomerSeats, :get_claim_info},
       url: "/v1/customer-seats/claim/#{invitation_token}",
       method: :get,
       response: [
@@ -110,15 +110,14 @@ defmodule Polarex.CustomerSeats do
     * `order_id`
 
   """
-  @spec customer_seats_list_seats(opts :: keyword) ::
-          {:ok, Polarex.SeatsList.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def customer_seats_list_seats(opts \\ []) do
+  @spec list(opts :: keyword) :: {:ok, Polarex.SeatsList.t()} | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
     query = Keyword.take(opts, [:order_id, :subscription_id])
 
     client.request(%{
       args: [],
-      call: {Polarex.CustomerSeats, :customer_seats_list_seats},
+      call: {Polarex.CustomerSeats, :list},
       url: "/v1/customer-seats",
       method: :get,
       query: query,
@@ -140,14 +139,14 @@ defmodule Polarex.CustomerSeats do
 
   **Scopes**: `customer_seats:write`
   """
-  @spec customer_seats_resend_invitation(seat_id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.CustomerSeat.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def customer_seats_resend_invitation(seat_id, opts \\ []) do
+  @spec resend_invitation(seat_id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.CustomerSeat.t()} | {:error, Polarex.Error.t()}
+  def resend_invitation(seat_id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [seat_id: seat_id],
-      call: {Polarex.CustomerSeats, :customer_seats_resend_invitation},
+      call: {Polarex.CustomerSeats, :resend_invitation},
       url: "/v1/customer-seats/#{seat_id}/resend",
       method: :post,
       response: [
@@ -169,14 +168,14 @@ defmodule Polarex.CustomerSeats do
 
   **Scopes**: `customer_seats:write`
   """
-  @spec customer_seats_revoke_seat(seat_id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.CustomerSeat.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def customer_seats_revoke_seat(seat_id, opts \\ []) do
+  @spec revoke(seat_id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.CustomerSeat.t()} | {:error, Polarex.Error.t()}
+  def revoke(seat_id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [seat_id: seat_id],
-      call: {Polarex.CustomerSeats, :customer_seats_revoke_seat},
+      call: {Polarex.CustomerSeats, :revoke},
       url: "/v1/customer-seats/#{seat_id}",
       method: :delete,
       response: [

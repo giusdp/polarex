@@ -26,10 +26,9 @@ defmodule Polarex.EventTypes do
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
 
   """
-  @spec event_types_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourceEventTypeWithStats.t()}
-          | {:error, Polarex.HTTPValidationError.t()}
-  def event_types_list(opts \\ []) do
+  @spec list(opts :: keyword) ::
+          {:ok, Polarex.ListResourceEventTypeWithStats.t()} | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
 
     query =
@@ -48,7 +47,7 @@ defmodule Polarex.EventTypes do
 
     client.request(%{
       args: [],
-      call: {Polarex.EventTypes, :event_types_list},
+      call: {Polarex.EventTypes, :list},
       url: "/v1/event-types/",
       method: :get,
       query: query,
@@ -71,14 +70,14 @@ defmodule Polarex.EventTypes do
 
   **Content Types**: `application/json`
   """
-  @spec event_types_update(id :: String.t(), body :: Polarex.EventTypeUpdate.t(), opts :: keyword) ::
-          {:ok, Polarex.EventType.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def event_types_update(id, body, opts \\ []) do
+  @spec update(id :: String.t(), body :: Polarex.EventTypeUpdate.t(), opts :: keyword) ::
+          {:ok, Polarex.EventType.t()} | {:error, Polarex.Error.t()}
+  def update(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id, body: body],
-      call: {Polarex.EventTypes, :event_types_update},
+      call: {Polarex.EventTypes, :update},
       url: "/v1/event-types/#{id}",
       body: body,
       method: :patch,

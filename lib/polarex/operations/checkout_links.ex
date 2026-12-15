@@ -16,14 +16,14 @@ defmodule Polarex.CheckoutLinks do
 
   **Content Types**: `application/json`
   """
-  @spec checkout_links_create(body :: Polarex.CheckoutLinkCreateProducts.t(), opts :: keyword) ::
-          {:ok, Polarex.CheckoutLink.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def checkout_links_create(body, opts \\ []) do
+  @spec create(body :: Polarex.CheckoutLinkCreateProducts.t(), opts :: keyword) ::
+          {:ok, Polarex.CheckoutLink.t()} | {:error, Polarex.Error.t()}
+  def create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.CheckoutLinks, :checkout_links_create},
+      call: {Polarex.CheckoutLinks, :create},
       url: "/v1/checkout-links/",
       body: body,
       method: :post,
@@ -40,14 +40,13 @@ defmodule Polarex.CheckoutLinks do
 
   **Scopes**: `checkout_links:write`
   """
-  @spec checkout_links_delete(id :: String.t(), opts :: keyword) ::
-          :ok | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def checkout_links_delete(id, opts \\ []) do
+  @spec delete(id :: String.t(), opts :: keyword) :: {:ok, nil} | {:error, Polarex.Error.t()}
+  def delete(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.CheckoutLinks, :checkout_links_delete},
+      call: {Polarex.CheckoutLinks, :delete},
       url: "/v1/checkout-links/#{id}",
       method: :delete,
       response: [
@@ -66,15 +65,14 @@ defmodule Polarex.CheckoutLinks do
 
   **Scopes**: `checkout_links:read` `checkout_links:write`
   """
-  @spec checkout_links_get(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.CheckoutLink.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def checkout_links_get(id, opts \\ []) do
+  @spec get(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.CheckoutLink.t()} | {:error, Polarex.Error.t()}
+  def get(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.CheckoutLinks, :checkout_links_get},
+      call: {Polarex.CheckoutLinks, :get},
       url: "/v1/checkout-links/#{id}",
       method: :get,
       response: [
@@ -102,15 +100,15 @@ defmodule Polarex.CheckoutLinks do
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
 
   """
-  @spec checkout_links_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourceCheckoutLink.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def checkout_links_list(opts \\ []) do
+  @spec list(opts :: keyword) ::
+          {:ok, Polarex.ListResourceCheckoutLink.t()} | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
     query = Keyword.take(opts, [:limit, :organization_id, :page, :product_id, :sorting])
 
     client.request(%{
       args: [],
-      call: {Polarex.CheckoutLinks, :checkout_links_list},
+      call: {Polarex.CheckoutLinks, :list},
       url: "/v1/checkout-links/",
       method: :get,
       query: query,
@@ -133,19 +131,14 @@ defmodule Polarex.CheckoutLinks do
 
   **Content Types**: `application/json`
   """
-  @spec checkout_links_update(
-          id :: String.t(),
-          body :: Polarex.CheckoutLinkUpdate.t(),
-          opts :: keyword
-        ) ::
-          {:ok, Polarex.CheckoutLink.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def checkout_links_update(id, body, opts \\ []) do
+  @spec update(id :: String.t(), body :: Polarex.CheckoutLinkUpdate.t(), opts :: keyword) ::
+          {:ok, Polarex.CheckoutLink.t()} | {:error, Polarex.Error.t()}
+  def update(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id, body: body],
-      call: {Polarex.CheckoutLinks, :checkout_links_update},
+      call: {Polarex.CheckoutLinks, :update},
       url: "/v1/checkout-links/#{id}",
       body: body,
       method: :patch,

@@ -20,18 +20,16 @@ defmodule Polarex.BenefitGrants do
 
   **Content Types**: `application/json`
   """
-  @spec benefit_grants_create(
+  @spec create(
           body :: Polarex.BenefitGrantCreate.t() | Polarex.BenefitGrantCreateExternal.t(),
           opts :: keyword
-        ) ::
-          {:ok, Polarex.BenefitGrant.t()}
-          | {:error, Polarex.BenefitGrantAlreadyExists.t() | Polarex.HTTPValidationError.t()}
-  def benefit_grants_create(body, opts \\ []) do
+        ) :: {:ok, Polarex.BenefitGrant.t()} | {:error, Polarex.Error.t()}
+  def create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.BenefitGrants, :benefit_grants_create},
+      call: {Polarex.BenefitGrants, :create},
       url: "/v1/benefit-grants/",
       body: body,
       method: :post,
@@ -70,9 +68,9 @@ defmodule Polarex.BenefitGrants do
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
 
   """
-  @spec benefit_grants_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourceBenefitGrant.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def benefit_grants_list(opts \\ []) do
+  @spec list(opts :: keyword) ::
+          {:ok, Polarex.ListResourceBenefitGrant.t()} | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
 
     query =
@@ -92,7 +90,7 @@ defmodule Polarex.BenefitGrants do
 
     client.request(%{
       args: [],
-      call: {Polarex.BenefitGrants, :benefit_grants_list},
+      call: {Polarex.BenefitGrants, :list},
       url: "/v1/benefit-grants/",
       method: :get,
       query: query,
@@ -116,15 +114,14 @@ defmodule Polarex.BenefitGrants do
 
   **Scopes**: `benefits:write`
   """
-  @spec benefit_grants_revoke(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.BenefitGrant.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def benefit_grants_revoke(id, opts \\ []) do
+  @spec revoke(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.BenefitGrant.t()} | {:error, Polarex.Error.t()}
+  def revoke(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.BenefitGrants, :benefit_grants_revoke},
+      call: {Polarex.BenefitGrants, :revoke},
       url: "/v1/benefit-grants/#{id}",
       method: :delete,
       response: [
@@ -151,23 +148,14 @@ defmodule Polarex.BenefitGrants do
 
   **Content Types**: `application/json`
   """
-  @spec benefit_grants_update(
-          id :: String.t(),
-          body :: Polarex.BenefitGrantUpdate.t(),
-          opts :: keyword
-        ) ::
-          {:ok, Polarex.BenefitGrant.t()}
-          | {:error,
-             Polarex.BenefitGrantAlreadyExists.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.NotPermitted.t()
-             | Polarex.ResourceNotFound.t()}
-  def benefit_grants_update(id, body, opts \\ []) do
+  @spec update(id :: String.t(), body :: Polarex.BenefitGrantUpdate.t(), opts :: keyword) ::
+          {:ok, Polarex.BenefitGrant.t()} | {:error, Polarex.Error.t()}
+  def update(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id, body: body],
-      call: {Polarex.BenefitGrants, :benefit_grants_update},
+      call: {Polarex.BenefitGrants, :update},
       url: "/v1/benefit-grants/#{id}",
       body: body,
       method: :patch,
@@ -177,188 +165,6 @@ defmodule Polarex.BenefitGrants do
         {403, {Polarex.NotPermitted, :t}},
         {404, {Polarex.ResourceNotFound, :t}},
         {409, {Polarex.BenefitGrantAlreadyExists, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Get Benefit Grant
-
-  Get a benefit grant by ID for the authenticated customer.
-
-  **Scopes**: `customer_portal:read` `customer_portal:write`
-  """
-  @spec customer_portal_benefit_grants_get(id :: String.t(), opts :: keyword) ::
-          {:ok,
-           Polarex.CustomerBenefitGrantCustom.t()
-           | Polarex.CustomerBenefitGrantDiscord.t()
-           | Polarex.CustomerBenefitGrantDownloadables.t()
-           | Polarex.CustomerBenefitGrantFeatureFlag.t()
-           | Polarex.CustomerBenefitGrantGitHubRepository.t()
-           | Polarex.CustomerBenefitGrantLicenseKeys.t()
-           | Polarex.CustomerBenefitGrantMeterCredit.t()
-           | Polarex.CustomerBenefitGrantSlackSharedChannel.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def customer_portal_benefit_grants_get(id, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [id: id],
-      call: {Polarex.BenefitGrants, :customer_portal_benefit_grants_get},
-      url: "/v1/customer-portal/benefit-grants/#{id}",
-      method: :get,
-      response: [
-        {200,
-         {:union,
-          [
-            {Polarex.CustomerBenefitGrantCustom, :t},
-            {Polarex.CustomerBenefitGrantDiscord, :t},
-            {Polarex.CustomerBenefitGrantDownloadables, :t},
-            {Polarex.CustomerBenefitGrantFeatureFlag, :t},
-            {Polarex.CustomerBenefitGrantGitHubRepository, :t},
-            {Polarex.CustomerBenefitGrantLicenseKeys, :t},
-            {Polarex.CustomerBenefitGrantMeterCredit, :t},
-            {Polarex.CustomerBenefitGrantSlackSharedChannel, :t}
-          ]}},
-        {404, {Polarex.ResourceNotFound, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  List Benefit Grants
-
-  List benefits grants of the authenticated customer.
-
-  **Scopes**: `customer_portal:read` `customer_portal:write`
-
-  ## Options
-
-    * `query`: Filter by benefit description.
-    * `type`: Filter by benefit type.
-    * `benefit_id`: Filter by benefit ID.
-    * `checkout_id`: Filter by checkout ID.
-    * `order_id`: Filter by order ID.
-    * `subscription_id`: Filter by subscription ID.
-    * `member_id`: Filter by member ID.
-    * `page`: Page number, defaults to 1.
-    * `limit`: Size of a page, defaults to 10. Maximum is 100.
-    * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
-
-  """
-  @spec customer_portal_benefit_grants_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourceCustomerBenefitGrant.t()}
-          | {:error, Polarex.HTTPValidationError.t()}
-  def customer_portal_benefit_grants_list(opts \\ []) do
-    client = opts[:client] || @default_client
-
-    query =
-      Keyword.take(opts, [
-        :benefit_id,
-        :checkout_id,
-        :limit,
-        :member_id,
-        :order_id,
-        :page,
-        :query,
-        :sorting,
-        :subscription_id,
-        :type
-      ])
-
-    client.request(%{
-      args: [],
-      call: {Polarex.BenefitGrants, :customer_portal_benefit_grants_list},
-      url: "/v1/customer-portal/benefit-grants/",
-      method: :get,
-      query: query,
-      response: [
-        {200, {Polarex.ListResourceCustomerBenefitGrant, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Update Benefit Grant
-
-  Update a benefit grant for the authenticated customer.
-
-  **Scopes**: `customer_portal:write`
-
-  ## Request Body
-
-  **Content Types**: `application/json`
-  """
-  @spec customer_portal_benefit_grants_update(
-          id :: String.t(),
-          body ::
-            Polarex.CustomerBenefitGrantCustomUpdate.t()
-            | Polarex.CustomerBenefitGrantDiscordUpdate.t()
-            | Polarex.CustomerBenefitGrantDownloadablesUpdate.t()
-            | Polarex.CustomerBenefitGrantFeatureFlagUpdate.t()
-            | Polarex.CustomerBenefitGrantGitHubRepositoryUpdate.t()
-            | Polarex.CustomerBenefitGrantLicenseKeysUpdate.t()
-            | Polarex.CustomerBenefitGrantMeterCreditUpdate.t()
-            | Polarex.CustomerBenefitGrantSlackSharedChannelUpdate.t(),
-          opts :: keyword
-        ) ::
-          {:ok,
-           Polarex.CustomerBenefitGrantCustom.t()
-           | Polarex.CustomerBenefitGrantDiscord.t()
-           | Polarex.CustomerBenefitGrantDownloadables.t()
-           | Polarex.CustomerBenefitGrantFeatureFlag.t()
-           | Polarex.CustomerBenefitGrantGitHubRepository.t()
-           | Polarex.CustomerBenefitGrantLicenseKeys.t()
-           | Polarex.CustomerBenefitGrantMeterCredit.t()
-           | Polarex.CustomerBenefitGrantSlackSharedChannel.t()}
-          | {:error,
-             Polarex.HTTPValidationError.t()
-             | Polarex.NotPermitted.t()
-             | Polarex.ResourceNotFound.t()}
-  def customer_portal_benefit_grants_update(id, body, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [id: id, body: body],
-      call: {Polarex.BenefitGrants, :customer_portal_benefit_grants_update},
-      url: "/v1/customer-portal/benefit-grants/#{id}",
-      body: body,
-      method: :patch,
-      request: [
-        {"application/json",
-         {:union,
-          [
-            {Polarex.CustomerBenefitGrantCustomUpdate, :t},
-            {Polarex.CustomerBenefitGrantDiscordUpdate, :t},
-            {Polarex.CustomerBenefitGrantDownloadablesUpdate, :t},
-            {Polarex.CustomerBenefitGrantFeatureFlagUpdate, :t},
-            {Polarex.CustomerBenefitGrantGitHubRepositoryUpdate, :t},
-            {Polarex.CustomerBenefitGrantLicenseKeysUpdate, :t},
-            {Polarex.CustomerBenefitGrantMeterCreditUpdate, :t},
-            {Polarex.CustomerBenefitGrantSlackSharedChannelUpdate, :t}
-          ]}}
-      ],
-      response: [
-        {200,
-         {:union,
-          [
-            {Polarex.CustomerBenefitGrantCustom, :t},
-            {Polarex.CustomerBenefitGrantDiscord, :t},
-            {Polarex.CustomerBenefitGrantDownloadables, :t},
-            {Polarex.CustomerBenefitGrantFeatureFlag, :t},
-            {Polarex.CustomerBenefitGrantGitHubRepository, :t},
-            {Polarex.CustomerBenefitGrantLicenseKeys, :t},
-            {Polarex.CustomerBenefitGrantMeterCredit, :t},
-            {Polarex.CustomerBenefitGrantSlackSharedChannel, :t}
-          ]}},
-        {403, {Polarex.NotPermitted, :t}},
-        {404, {Polarex.ResourceNotFound, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
       ],
       opts: opts

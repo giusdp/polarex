@@ -173,4 +173,11 @@ defmodule Polarex.Support.TranslatorTest do
                "products" => "nope"
              })
   end
+
+  test "event metadata passes through as a map" do
+    metadata = %{"_cost" => %{"amount" => 1, "currency" => "usd"}, "tokens" => 5}
+
+    assert %Polarex.UserEvent{metadata: ^metadata} =
+             Translator.translate({Polarex.UserEvent, :t}, %{"metadata" => metadata})
+  end
 end

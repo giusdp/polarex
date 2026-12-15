@@ -16,18 +16,14 @@ defmodule Polarex.Refunds do
 
   **Content Types**: `application/json`
   """
-  @spec refunds_create(body :: Polarex.RefundCreate.t(), opts :: keyword) ::
-          {:ok, Polarex.Refund.t()}
-          | {:error,
-             Polarex.HTTPValidationError.t()
-             | Polarex.RefundPaymentAlreadyRefundedByStripe.t()
-             | Polarex.RefundedAlready.t()}
-  def refunds_create(body, opts \\ []) do
+  @spec create(body :: Polarex.RefundCreate.t(), opts :: keyword) ::
+          {:ok, Polarex.Refund.t()} | {:error, Polarex.Error.t()}
+  def create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.Refunds, :refunds_create},
+      call: {Polarex.Refunds, :create},
       url: "/v1/refunds/",
       body: body,
       method: :post,
@@ -63,9 +59,9 @@ defmodule Polarex.Refunds do
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
 
   """
-  @spec refunds_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourceRefund.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def refunds_list(opts \\ []) do
+  @spec list(opts :: keyword) ::
+          {:ok, Polarex.ListResourceRefund.t()} | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
 
     query =
@@ -84,7 +80,7 @@ defmodule Polarex.Refunds do
 
     client.request(%{
       args: [],
-      call: {Polarex.Refunds, :refunds_list},
+      call: {Polarex.Refunds, :list},
       url: "/v1/refunds/",
       method: :get,
       query: query,

@@ -6,289 +6,6 @@ defmodule Polarex.Customers do
   @default_client Polarex.Support.Client
 
   @doc """
-  Add Customer Payment Method
-
-  Add a payment method to the authenticated customer.
-
-  ## Request Body
-
-  **Content Types**: `application/json`
-  """
-  @spec customer_portal_customers_add_payment_method(
-          body :: Polarex.CustomerPaymentMethodCreate.t(),
-          opts :: keyword
-        ) ::
-          {:ok,
-           Polarex.CustomerPaymentMethodCreateRequiresActionResponse.t()
-           | Polarex.CustomerPaymentMethodCreateSucceededResponse.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.PaymentMethodSetupFailed.t()}
-  def customer_portal_customers_add_payment_method(body, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [body: body],
-      call: {Polarex.Customers, :customer_portal_customers_add_payment_method},
-      url: "/v1/customer-portal/customers/me/payment-methods",
-      body: body,
-      method: :post,
-      request: [{"application/json", {Polarex.CustomerPaymentMethodCreate, :t}}],
-      response: [
-        {201,
-         {:union,
-          [
-            {Polarex.CustomerPaymentMethodCreateRequiresActionResponse, :t},
-            {Polarex.CustomerPaymentMethodCreateSucceededResponse, :t}
-          ]}},
-        {400, {Polarex.PaymentMethodSetupFailed, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Check Email Change Token
-
-  Check if an email change verification token is still valid.
-
-  ## Options
-
-    * `token`
-
-  """
-  @spec customer_portal_customers_check_email_update(opts :: keyword) ::
-          :ok | {:error, Polarex.HTTPValidationError.t()}
-  def customer_portal_customers_check_email_update(opts \\ []) do
-    client = opts[:client] || @default_client
-    query = Keyword.take(opts, [:token])
-
-    client.request(%{
-      args: [],
-      call: {Polarex.Customers, :customer_portal_customers_check_email_update},
-      url: "/v1/customer-portal/customers/me/email-update/check",
-      method: :get,
-      query: query,
-      response: [{204, :null}, {401, :null}, {422, {Polarex.HTTPValidationError, :t}}],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Confirm Customer Payment Method
-
-  Confirm a payment method for the authenticated customer.
-
-  ## Request Body
-
-  **Content Types**: `application/json`
-  """
-  @spec customer_portal_customers_confirm_payment_method(
-          body :: Polarex.CustomerPaymentMethodConfirm.t(),
-          opts :: keyword
-        ) ::
-          {:ok,
-           Polarex.CustomerPaymentMethodCreateRequiresActionResponse.t()
-           | Polarex.CustomerPaymentMethodCreateSucceededResponse.t()}
-          | {:error, Polarex.CustomerNotReady.t() | Polarex.HTTPValidationError.t()}
-  def customer_portal_customers_confirm_payment_method(body, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [body: body],
-      call: {Polarex.Customers, :customer_portal_customers_confirm_payment_method},
-      url: "/v1/customer-portal/customers/me/payment-methods/confirm",
-      body: body,
-      method: :post,
-      request: [{"application/json", {Polarex.CustomerPaymentMethodConfirm, :t}}],
-      response: [
-        {201,
-         {:union,
-          [
-            {Polarex.CustomerPaymentMethodCreateRequiresActionResponse, :t},
-            {Polarex.CustomerPaymentMethodCreateSucceededResponse, :t}
-          ]}},
-        {403, {Polarex.CustomerNotReady, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Delete Customer Payment Method
-
-  Delete a payment method from the authenticated customer.
-  """
-  @spec customer_portal_customers_delete_payment_method(id :: String.t(), opts :: keyword) ::
-          :ok
-          | {:error,
-             Polarex.HTTPValidationError.t()
-             | Polarex.PaymentMethodInUseByActiveSubscription.t()
-             | Polarex.ResourceNotFound.t()}
-  def customer_portal_customers_delete_payment_method(id, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [id: id],
-      call: {Polarex.Customers, :customer_portal_customers_delete_payment_method},
-      url: "/v1/customer-portal/customers/me/payment-methods/#{id}",
-      method: :delete,
-      response: [
-        {204, :null},
-        {400, {Polarex.PaymentMethodInUseByActiveSubscription, :t}},
-        {404, {Polarex.ResourceNotFound, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Get Customer
-
-  Get authenticated customer.
-
-  **Scopes**: `customer_portal:read` `customer_portal:write`
-  """
-  @spec customer_portal_customers_get(opts :: keyword) ::
-          {:ok, Polarex.CustomerPortalCustomer.t()} | :error
-  def customer_portal_customers_get(opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [],
-      call: {Polarex.Customers, :customer_portal_customers_get},
-      url: "/v1/customer-portal/customers/me",
-      method: :get,
-      response: [{200, {Polarex.CustomerPortalCustomer, :t}}],
-      opts: opts
-    })
-  end
-
-  @doc """
-  List Customer Payment Methods
-
-  Get saved payment methods of the authenticated customer.
-
-  ## Options
-
-    * `page`: Page number, defaults to 1.
-    * `limit`: Size of a page, defaults to 10. Maximum is 100.
-
-  """
-  @spec customer_portal_customers_list_payment_methods(opts :: keyword) ::
-          {:ok, Polarex.ListResourceCustomerPaymentMethod.t()}
-          | {:error, Polarex.HTTPValidationError.t()}
-  def customer_portal_customers_list_payment_methods(opts \\ []) do
-    client = opts[:client] || @default_client
-    query = Keyword.take(opts, [:limit, :page])
-
-    client.request(%{
-      args: [],
-      call: {Polarex.Customers, :customer_portal_customers_list_payment_methods},
-      url: "/v1/customer-portal/customers/me/payment-methods",
-      method: :get,
-      query: query,
-      response: [
-        {200, {Polarex.ListResourceCustomerPaymentMethod, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Request Email Change
-
-  Request an email change for the authenticated customer.
-
-  ## Request Body
-
-  **Content Types**: `application/json`
-  """
-  @spec customer_portal_customers_request_email_update(
-          body :: Polarex.CustomerEmailUpdateRequest.t(),
-          opts :: keyword
-        ) :: {:ok, map} | {:error, Polarex.HTTPValidationError.t()}
-  def customer_portal_customers_request_email_update(body, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [body: body],
-      call: {Polarex.Customers, :customer_portal_customers_request_email_update},
-      url: "/v1/customer-portal/customers/me/email-update/request",
-      body: body,
-      method: :post,
-      request: [{"application/json", {Polarex.CustomerEmailUpdateRequest, :t}}],
-      response: [{202, :map}, {422, {Polarex.HTTPValidationError, :t}}],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Update Customer
-
-  Update authenticated customer.
-
-  ## Request Body
-
-  **Content Types**: `application/json`
-  """
-  @spec customer_portal_customers_update(
-          body :: Polarex.CustomerPortalCustomerUpdate.t(),
-          opts :: keyword
-        ) :: {:ok, Polarex.CustomerPortalCustomer.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def customer_portal_customers_update(body, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [body: body],
-      call: {Polarex.Customers, :customer_portal_customers_update},
-      url: "/v1/customer-portal/customers/me",
-      body: body,
-      method: :patch,
-      request: [{"application/json", {Polarex.CustomerPortalCustomerUpdate, :t}}],
-      response: [
-        {200, {Polarex.CustomerPortalCustomer, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Verify Email Change
-
-  Verify an email change using the token from the verification email.
-
-  ## Request Body
-
-  **Content Types**: `application/json`
-  """
-  @spec customer_portal_customers_verify_email_update(
-          body :: Polarex.CustomerEmailUpdateVerifyRequest.t(),
-          opts :: keyword
-        ) :: {:ok, Polarex.CustomerEmailUpdateVerifyResponse.t()} | :error
-  def customer_portal_customers_verify_email_update(body, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [body: body],
-      call: {Polarex.Customers, :customer_portal_customers_verify_email_update},
-      url: "/v1/customer-portal/customers/me/email-update/verify",
-      body: body,
-      method: :post,
-      request: [{"application/json", {Polarex.CustomerEmailUpdateVerifyRequest, :t}}],
-      response: [
-        {200, {Polarex.CustomerEmailUpdateVerifyResponse, :t}},
-        {401, :null},
-        {422, :null}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
   Create Customer
 
   Create a customer.
@@ -301,18 +18,18 @@ defmodule Polarex.Customers do
 
   **Content Types**: `application/json`
   """
-  @spec customers_create(
+  @spec create(
           body :: Polarex.CustomerIndividualCreate.t() | Polarex.CustomerTeamCreate.t(),
           opts :: keyword
         ) ::
           {:ok, Polarex.CustomerIndividual.t() | Polarex.CustomerTeam.t()}
-          | {:error, Polarex.HTTPValidationError.t()}
-  def customers_create(body, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.Customers, :customers_create},
+      call: {Polarex.Customers, :create},
       url: "/v1/customers/",
       body: body,
       method: :post,
@@ -354,15 +71,14 @@ defmodule Polarex.Customers do
     * `anonymize`: If true, also anonymize the customer's personal data for GDPR compliance. This replaces email with a hashed version, hashes name and billing name (name preserved for businesses with tax_id), clears billing address, and removes OAuth account data.
 
   """
-  @spec customers_delete(id :: String.t(), opts :: keyword) ::
-          :ok | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def customers_delete(id, opts \\ []) do
+  @spec delete(id :: String.t(), opts :: keyword) :: {:ok, nil} | {:error, Polarex.Error.t()}
+  def delete(id, opts \\ []) do
     client = opts[:client] || @default_client
     query = Keyword.take(opts, [:anonymize])
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Customers, :customers_delete},
+      call: {Polarex.Customers, :delete},
       url: "/v1/customers/#{id}",
       method: :delete,
       query: query,
@@ -391,15 +107,15 @@ defmodule Polarex.Customers do
     * `anonymize`: If true, also anonymize the customer's personal data for GDPR compliance.
 
   """
-  @spec customers_delete_external(external_id :: String.t(), opts :: keyword) ::
-          :ok | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def customers_delete_external(external_id, opts \\ []) do
+  @spec delete_external(external_id :: String.t(), opts :: keyword) ::
+          {:ok, nil} | {:error, Polarex.Error.t()}
+  def delete_external(external_id, opts \\ []) do
     client = opts[:client] || @default_client
     query = Keyword.take(opts, [:anonymize])
 
     client.request(%{
       args: [external_id: external_id],
-      call: {Polarex.Customers, :customers_delete_external},
+      call: {Polarex.Customers, :delete_external},
       url: "/v1/customers/external/#{external_id}",
       method: :delete,
       query: query,
@@ -419,15 +135,15 @@ defmodule Polarex.Customers do
 
   **Scopes**: `customers:read` `customers:write`
   """
-  @spec customers_get(id :: String.t(), opts :: keyword) ::
+  @spec get(id :: String.t(), opts :: keyword) ::
           {:ok, Polarex.CustomerIndividual.t() | Polarex.CustomerTeam.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def customers_get(id, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def get(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Customers, :customers_get},
+      call: {Polarex.Customers, :get},
       url: "/v1/customers/#{id}",
       method: :get,
       response: [
@@ -446,15 +162,15 @@ defmodule Polarex.Customers do
 
   **Scopes**: `customers:read` `customers:write`
   """
-  @spec customers_get_external(external_id :: String.t(), opts :: keyword) ::
+  @spec get_external(external_id :: String.t(), opts :: keyword) ::
           {:ok, Polarex.CustomerIndividual.t() | Polarex.CustomerTeam.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def customers_get_external(external_id, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def get_external(external_id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [external_id: external_id],
-      call: {Polarex.Customers, :customers_get_external},
+      call: {Polarex.Customers, :get_external},
       url: "/v1/customers/external/#{external_id}",
       method: :get,
       response: [
@@ -479,15 +195,15 @@ defmodule Polarex.Customers do
 
   **Scopes**: `customers:read` `customers:write`
   """
-  @spec customers_get_state(id :: String.t(), opts :: keyword) ::
+  @spec get_state(id :: String.t(), opts :: keyword) ::
           {:ok, Polarex.CustomerStateIndividual.t() | Polarex.CustomerStateTeam.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def customers_get_state(id, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def get_state(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Customers, :customers_get_state},
+      call: {Polarex.Customers, :get_state},
       url: "/v1/customers/#{id}/state",
       method: :get,
       response: [
@@ -512,15 +228,15 @@ defmodule Polarex.Customers do
 
   **Scopes**: `customers:read` `customers:write`
   """
-  @spec customers_get_state_external(external_id :: String.t(), opts :: keyword) ::
+  @spec get_state_external(external_id :: String.t(), opts :: keyword) ::
           {:ok, Polarex.CustomerStateIndividual.t() | Polarex.CustomerStateTeam.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def customers_get_state_external(external_id, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def get_state_external(external_id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [external_id: external_id],
-      call: {Polarex.Customers, :customers_get_state_external},
+      call: {Polarex.Customers, :get_state_external},
       url: "/v1/customers/external/#{external_id}/state",
       method: :get,
       response: [
@@ -551,9 +267,9 @@ defmodule Polarex.Customers do
     * `metadata`: Filter by metadata key-value pairs. It uses the `deepObject` style, e.g. `?metadata[key]=value`.
 
   """
-  @spec customers_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourceCustomer.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def customers_list(opts \\ []) do
+  @spec list(opts :: keyword) ::
+          {:ok, Polarex.ListResourceCustomer.t()} | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
 
     query =
@@ -570,7 +286,7 @@ defmodule Polarex.Customers do
 
     client.request(%{
       args: [],
-      call: {Polarex.Customers, :customers_list},
+      call: {Polarex.Customers, :list},
       url: "/v1/customers/",
       method: :get,
       query: query,
@@ -595,16 +311,15 @@ defmodule Polarex.Customers do
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
 
   """
-  @spec customers_list_payment_methods(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.ListResourcePaymentMethod.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def customers_list_payment_methods(id, opts \\ []) do
+  @spec list_payment_methods(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.ListResourcePaymentMethod.t()} | {:error, Polarex.Error.t()}
+  def list_payment_methods(id, opts \\ []) do
     client = opts[:client] || @default_client
     query = Keyword.take(opts, [:limit, :page])
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Customers, :customers_list_payment_methods},
+      call: {Polarex.Customers, :list_payment_methods},
       url: "/v1/customers/#{id}/payment-methods",
       method: :get,
       query: query,
@@ -630,392 +345,21 @@ defmodule Polarex.Customers do
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
 
   """
-  @spec customers_list_payment_methods_external(external_id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.ListResourcePaymentMethod.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def customers_list_payment_methods_external(external_id, opts \\ []) do
+  @spec list_payment_methods_external(external_id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.ListResourcePaymentMethod.t()} | {:error, Polarex.Error.t()}
+  def list_payment_methods_external(external_id, opts \\ []) do
     client = opts[:client] || @default_client
     query = Keyword.take(opts, [:limit, :page])
 
     client.request(%{
       args: [external_id: external_id],
-      call: {Polarex.Customers, :customers_list_payment_methods_external},
+      call: {Polarex.Customers, :list_payment_methods_external},
       url: "/v1/customers/external/#{external_id}/payment-methods",
       method: :get,
       query: query,
       response: [
         {200, {Polarex.ListResourcePaymentMethod, :t}},
         {404, {Polarex.ResourceNotFound, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Create Member
-
-  Create a new member for a customer.
-
-  Only B2B customers with the member management feature enabled can add members.
-  The authenticated user or organization must have access to the customer's organization.
-
-  **Scopes**: `members:write`
-
-  ## Request Body
-
-  **Content Types**: `application/json`
-  """
-  @spec customers_members_create(
-          id :: String.t(),
-          body :: Polarex.MemberCreateFromCustomer.t(),
-          opts :: keyword
-        ) ::
-          {:ok, Polarex.Member.t()}
-          | {:error,
-             Polarex.HTTPValidationError.t()
-             | Polarex.NotPermitted.t()
-             | Polarex.ResourceNotFound.t()}
-  def customers_members_create(id, body, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [id: id, body: body],
-      call: {Polarex.Customers, :customers_members_create},
-      url: "/v1/customers/#{id}/members",
-      body: body,
-      method: :post,
-      request: [{"application/json", {Polarex.MemberCreateFromCustomer, :t}}],
-      response: [
-        {201, {Polarex.Member, :t}},
-        {403, {Polarex.NotPermitted, :t}},
-        {404, {Polarex.ResourceNotFound, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Create Member by Customer External ID
-
-  Create a new member for a customer identified by its external ID.
-
-  **Scopes**: `members:write`
-
-  ## Request Body
-
-  **Content Types**: `application/json`
-  """
-  @spec customers_members_create_external(
-          external_id :: String.t(),
-          body :: Polarex.MemberCreateFromCustomer.t(),
-          opts :: keyword
-        ) ::
-          {:ok, Polarex.Member.t()}
-          | {:error,
-             Polarex.AmbiguousExternalCustomerID.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.NotPermitted.t()
-             | Polarex.ResourceNotFound.t()}
-  def customers_members_create_external(external_id, body, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [external_id: external_id, body: body],
-      call: {Polarex.Customers, :customers_members_create_external},
-      url: "/v1/customers/external/#{external_id}/members",
-      body: body,
-      method: :post,
-      request: [{"application/json", {Polarex.MemberCreateFromCustomer, :t}}],
-      response: [
-        {201, {Polarex.Member, :t}},
-        {403, {Polarex.NotPermitted, :t}},
-        {404, {Polarex.ResourceNotFound, :t}},
-        {409, {Polarex.AmbiguousExternalCustomerID, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Delete Member
-
-  Delete a member of a customer.
-
-  **Scopes**: `members:write`
-  """
-  @spec customers_members_delete(id :: String.t(), member_id :: String.t(), opts :: keyword) ::
-          :ok | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def customers_members_delete(id, member_id, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [id: id, member_id: member_id],
-      call: {Polarex.Customers, :customers_members_delete},
-      url: "/v1/customers/#{id}/members/#{member_id}",
-      method: :delete,
-      response: [
-        {204, :null},
-        {404, {Polarex.ResourceNotFound, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Delete Member by External ID
-
-  Delete a member by external ID for a customer identified by its external ID.
-
-  **Scopes**: `members:write`
-  """
-  @spec customers_members_delete_external(
-          external_id :: String.t(),
-          member_external_id :: String.t(),
-          opts :: keyword
-        ) ::
-          :ok
-          | {:error,
-             Polarex.AmbiguousExternalCustomerID.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.ResourceNotFound.t()}
-  def customers_members_delete_external(external_id, member_external_id, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [external_id: external_id, member_external_id: member_external_id],
-      call: {Polarex.Customers, :customers_members_delete_external},
-      url: "/v1/customers/external/#{external_id}/members/#{member_external_id}",
-      method: :delete,
-      response: [
-        {204, :null},
-        {404, {Polarex.ResourceNotFound, :t}},
-        {409, {Polarex.AmbiguousExternalCustomerID, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Get Member
-
-  Get a member of a customer by its ID.
-
-  **Scopes**: `members:read` `members:write`
-  """
-  @spec customers_members_get(id :: String.t(), member_id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.Member.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def customers_members_get(id, member_id, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [id: id, member_id: member_id],
-      call: {Polarex.Customers, :customers_members_get},
-      url: "/v1/customers/#{id}/members/#{member_id}",
-      method: :get,
-      response: [
-        {200, {Polarex.Member, :t}},
-        {404, {Polarex.ResourceNotFound, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Get Member by External ID
-
-  Get a member by external ID for a customer identified by its external ID.
-
-  **Scopes**: `members:read` `members:write`
-  """
-  @spec customers_members_get_external(
-          external_id :: String.t(),
-          member_external_id :: String.t(),
-          opts :: keyword
-        ) ::
-          {:ok, Polarex.Member.t()}
-          | {:error,
-             Polarex.AmbiguousExternalCustomerID.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.ResourceNotFound.t()}
-  def customers_members_get_external(external_id, member_external_id, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [external_id: external_id, member_external_id: member_external_id],
-      call: {Polarex.Customers, :customers_members_get_external},
-      url: "/v1/customers/external/#{external_id}/members/#{member_external_id}",
-      method: :get,
-      response: [
-        {200, {Polarex.Member, :t}},
-        {404, {Polarex.ResourceNotFound, :t}},
-        {409, {Polarex.AmbiguousExternalCustomerID, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  List Members
-
-  List the members of a customer.
-
-  **Scopes**: `members:read` `members:write`
-
-  ## Options
-
-    * `role`: Filter by member role.
-    * `page`: Page number, defaults to 1.
-    * `limit`: Size of a page, defaults to 10. Maximum is 100.
-    * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
-
-  """
-  @spec customers_members_list(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.ListResourceMember.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def customers_members_list(id, opts \\ []) do
-    client = opts[:client] || @default_client
-    query = Keyword.take(opts, [:limit, :page, :role, :sorting])
-
-    client.request(%{
-      args: [id: id],
-      call: {Polarex.Customers, :customers_members_list},
-      url: "/v1/customers/#{id}/members",
-      method: :get,
-      query: query,
-      response: [
-        {200, {Polarex.ListResourceMember, :t}},
-        {404, {Polarex.ResourceNotFound, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  List Members by Customer External ID
-
-  List the members of a customer identified by its external ID.
-
-  **Scopes**: `members:read` `members:write`
-
-  ## Options
-
-    * `role`: Filter by member role.
-    * `page`: Page number, defaults to 1.
-    * `limit`: Size of a page, defaults to 10. Maximum is 100.
-    * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
-
-  """
-  @spec customers_members_list_external(external_id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.ListResourceMember.t()}
-          | {:error,
-             Polarex.AmbiguousExternalCustomerID.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.ResourceNotFound.t()}
-  def customers_members_list_external(external_id, opts \\ []) do
-    client = opts[:client] || @default_client
-    query = Keyword.take(opts, [:limit, :page, :role, :sorting])
-
-    client.request(%{
-      args: [external_id: external_id],
-      call: {Polarex.Customers, :customers_members_list_external},
-      url: "/v1/customers/external/#{external_id}/members",
-      method: :get,
-      query: query,
-      response: [
-        {200, {Polarex.ListResourceMember, :t}},
-        {404, {Polarex.ResourceNotFound, :t}},
-        {409, {Polarex.AmbiguousExternalCustomerID, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Update Member
-
-  Update a member of a customer.
-
-  Only name, email and role can be updated.
-
-  **Scopes**: `members:write`
-
-  ## Request Body
-
-  **Content Types**: `application/json`
-  """
-  @spec customers_members_update(
-          id :: String.t(),
-          member_id :: String.t(),
-          body :: Polarex.MemberUpdate.t(),
-          opts :: keyword
-        ) ::
-          {:ok, Polarex.Member.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def customers_members_update(id, member_id, body, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [id: id, member_id: member_id, body: body],
-      call: {Polarex.Customers, :customers_members_update},
-      url: "/v1/customers/#{id}/members/#{member_id}",
-      body: body,
-      method: :patch,
-      request: [{"application/json", {Polarex.MemberUpdate, :t}}],
-      response: [
-        {200, {Polarex.Member, :t}},
-        {404, {Polarex.ResourceNotFound, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
-  Update Member by External ID
-
-  Update a member by external ID for a customer identified by its external ID.
-
-  **Scopes**: `members:write`
-
-  ## Request Body
-
-  **Content Types**: `application/json`
-  """
-  @spec customers_members_update_external(
-          external_id :: String.t(),
-          member_external_id :: String.t(),
-          body :: Polarex.MemberUpdate.t(),
-          opts :: keyword
-        ) ::
-          {:ok, Polarex.Member.t()}
-          | {:error,
-             Polarex.AmbiguousExternalCustomerID.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.ResourceNotFound.t()}
-  def customers_members_update_external(external_id, member_external_id, body, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [external_id: external_id, member_external_id: member_external_id, body: body],
-      call: {Polarex.Customers, :customers_members_update_external},
-      url: "/v1/customers/external/#{external_id}/members/#{member_external_id}",
-      body: body,
-      method: :patch,
-      request: [{"application/json", {Polarex.MemberUpdate, :t}}],
-      response: [
-        {200, {Polarex.Member, :t}},
-        {404, {Polarex.ResourceNotFound, :t}},
-        {409, {Polarex.AmbiguousExternalCustomerID, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
       ],
       opts: opts
@@ -1033,15 +377,15 @@ defmodule Polarex.Customers do
 
   **Content Types**: `application/json`
   """
-  @spec customers_update(id :: String.t(), body :: Polarex.CustomerUpdate.t(), opts :: keyword) ::
+  @spec update(id :: String.t(), body :: Polarex.CustomerUpdate.t(), opts :: keyword) ::
           {:ok, Polarex.CustomerIndividual.t() | Polarex.CustomerTeam.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def customers_update(id, body, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def update(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id, body: body],
-      call: {Polarex.Customers, :customers_update},
+      call: {Polarex.Customers, :update},
       url: "/v1/customers/#{id}",
       body: body,
       method: :patch,
@@ -1066,19 +410,19 @@ defmodule Polarex.Customers do
 
   **Content Types**: `application/json`
   """
-  @spec customers_update_external(
+  @spec update_external(
           external_id :: String.t(),
           body :: Polarex.CustomerUpdateExternalID.t(),
           opts :: keyword
         ) ::
           {:ok, Polarex.CustomerIndividual.t() | Polarex.CustomerTeam.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def customers_update_external(external_id, body, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def update_external(external_id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [external_id: external_id, body: body],
-      call: {Polarex.Customers, :customers_update_external},
+      call: {Polarex.Customers, :update_external},
       url: "/v1/customers/external/#{external_id}",
       body: body,
       method: :patch,

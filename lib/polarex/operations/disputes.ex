@@ -15,18 +15,14 @@ defmodule Polarex.Disputes do
 
   **Scopes**: `disputes:write`
   """
-  @spec disputes_accept(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.Dispute.t()}
-          | {:error,
-             Polarex.DisputeNotOpenError.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.ResourceNotFound.t()}
-  def disputes_accept(id, opts \\ []) do
+  @spec accept(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.Dispute.t()} | {:error, Polarex.Error.t()}
+  def accept(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Disputes, :disputes_accept},
+      call: {Polarex.Disputes, :accept},
       url: "/v1/disputes/#{id}/accept",
       method: :post,
       response: [
@@ -46,15 +42,14 @@ defmodule Polarex.Disputes do
 
   **Scopes**: `disputes:read` `disputes:write`
   """
-  @spec disputes_get(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.Dispute.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def disputes_get(id, opts \\ []) do
+  @spec get(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.Dispute.t()} | {:error, Polarex.Error.t()}
+  def get(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Disputes, :disputes_get},
+      call: {Polarex.Disputes, :get},
       url: "/v1/disputes/#{id}",
       method: :get,
       response: [
@@ -83,15 +78,15 @@ defmodule Polarex.Disputes do
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
 
   """
-  @spec disputes_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourceDispute.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def disputes_list(opts \\ []) do
+  @spec list(opts :: keyword) ::
+          {:ok, Polarex.ListResourceDispute.t()} | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
     query = Keyword.take(opts, [:limit, :order_id, :organization_id, :page, :sorting, :status])
 
     client.request(%{
       args: [],
-      call: {Polarex.Disputes, :disputes_list},
+      call: {Polarex.Disputes, :list},
       url: "/v1/disputes/",
       method: :get,
       query: query,

@@ -6,31 +6,6 @@ defmodule Polarex.Organizations do
   @default_client Polarex.Support.Client
 
   @doc """
-  Get Organization
-
-  Get a customer portal's organization by slug.
-  """
-  @spec customer_portal_organizations_get(slug :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.CustomerOrganizationData.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def customer_portal_organizations_get(slug, opts \\ []) do
-    client = opts[:client] || @default_client
-
-    client.request(%{
-      args: [slug: slug],
-      call: {Polarex.Organizations, :customer_portal_organizations_get},
-      url: "/v1/customer-portal/organizations/#{slug}",
-      method: :get,
-      response: [
-        {200, {Polarex.CustomerOrganizationData, :t}},
-        {404, {Polarex.ResourceNotFound, :t}},
-        {422, {Polarex.HTTPValidationError, :t}}
-      ],
-      opts: opts
-    })
-  end
-
-  @doc """
   Add Organization Embed Hosts
 
   Allow hosts to embed an organization's checkout.
@@ -43,19 +18,17 @@ defmodule Polarex.Organizations do
 
   **Content Types**: `application/json`
   """
-  @spec organizations_add_embed_hosts(
+  @spec add_embed_hosts(
           id :: String.t(),
           body :: Polarex.OrganizationEmbedHostsAdd.t(),
           opts :: keyword
-        ) ::
-          {:ok, Polarex.OrganizationEmbedHosts.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def organizations_add_embed_hosts(id, body, opts \\ []) do
+        ) :: {:ok, Polarex.OrganizationEmbedHosts.t()} | {:error, Polarex.Error.t()}
+  def add_embed_hosts(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id, body: body],
-      call: {Polarex.Organizations, :organizations_add_embed_hosts},
+      call: {Polarex.Organizations, :add_embed_hosts},
       url: "/v1/organizations/#{id}/embed-hosts",
       body: body,
       method: :post,
@@ -80,15 +53,14 @@ defmodule Polarex.Organizations do
 
   **Content Types**: `application/json`
   """
-  @spec organizations_create(body :: Polarex.OrganizationCreate.t(), opts :: keyword) ::
-          {:ok, Polarex.Organization.t()}
-          | {:error, Polarex.CannotCreateOrganizationError.t() | Polarex.HTTPValidationError.t()}
-  def organizations_create(body, opts \\ []) do
+  @spec create(body :: Polarex.OrganizationCreate.t(), opts :: keyword) ::
+          {:ok, Polarex.Organization.t()} | {:error, Polarex.Error.t()}
+  def create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.Organizations, :organizations_create},
+      call: {Polarex.Organizations, :create},
       url: "/v1/organizations/",
       body: body,
       method: :post,
@@ -109,15 +81,14 @@ defmodule Polarex.Organizations do
 
   **Scopes**: `organizations:read` `organizations:write`
   """
-  @spec organizations_get(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.Organization.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def organizations_get(id, opts \\ []) do
+  @spec get(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.Organization.t()} | {:error, Polarex.Error.t()}
+  def get(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Organizations, :organizations_get},
+      call: {Polarex.Organizations, :get},
       url: "/v1/organizations/#{id}",
       method: :get,
       response: [
@@ -144,15 +115,15 @@ defmodule Polarex.Organizations do
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
 
   """
-  @spec organizations_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourceOrganization.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def organizations_list(opts \\ []) do
+  @spec list(opts :: keyword) ::
+          {:ok, Polarex.ListResourceOrganization.t()} | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
     query = Keyword.take(opts, [:limit, :page, :slug, :sorting])
 
     client.request(%{
       args: [],
-      call: {Polarex.Organizations, :organizations_list},
+      call: {Polarex.Organizations, :list},
       url: "/v1/organizations/",
       method: :get,
       query: query,
@@ -171,15 +142,14 @@ defmodule Polarex.Organizations do
 
   **Scopes**: `organizations:read` `organizations:write`
   """
-  @spec organizations_list_embed_hosts(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.OrganizationEmbedHosts.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def organizations_list_embed_hosts(id, opts \\ []) do
+  @spec list_embed_hosts(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.OrganizationEmbedHosts.t()} | {:error, Polarex.Error.t()}
+  def list_embed_hosts(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Organizations, :organizations_list_embed_hosts},
+      call: {Polarex.Organizations, :list_embed_hosts},
       url: "/v1/organizations/#{id}/embed-hosts",
       method: :get,
       response: [
@@ -205,16 +175,15 @@ defmodule Polarex.Organizations do
     * `host`: The host to remove, as written on the list.
 
   """
-  @spec organizations_remove_embed_host(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.OrganizationEmbedHosts.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def organizations_remove_embed_host(id, opts \\ []) do
+  @spec remove_embed_host(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.OrganizationEmbedHosts.t()} | {:error, Polarex.Error.t()}
+  def remove_embed_host(id, opts \\ []) do
     client = opts[:client] || @default_client
     query = Keyword.take(opts, [:host])
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Organizations, :organizations_remove_embed_host},
+      call: {Polarex.Organizations, :remove_embed_host},
       url: "/v1/organizations/#{id}/embed-hosts",
       method: :delete,
       query: query,
@@ -238,25 +207,14 @@ defmodule Polarex.Organizations do
 
   **Content Types**: `application/json`
   """
-  @spec organizations_update(
-          id :: String.t(),
-          body :: Polarex.OrganizationUpdate.t(),
-          opts :: keyword
-        ) ::
-          {:ok, Polarex.Organization.t()}
-          | {:error,
-             Polarex.DisputeAutoAcceptNotEnabled.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.NotPermitted.t()
-             | Polarex.ResourceNotFound.t()
-             | Polarex.SSOEnforcementRequiresConnection.t()
-             | Polarex.SSORequiresVerifiedDomain.t()}
-  def organizations_update(id, body, opts \\ []) do
+  @spec update(id :: String.t(), body :: Polarex.OrganizationUpdate.t(), opts :: keyword) ::
+          {:ok, Polarex.Organization.t()} | {:error, Polarex.Error.t()}
+  def update(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id, body: body],
-      call: {Polarex.Organizations, :organizations_update},
+      call: {Polarex.Organizations, :update},
       url: "/v1/organizations/#{id}",
       body: body,
       method: :patch,

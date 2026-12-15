@@ -16,16 +16,14 @@ defmodule Polarex.Webhooks do
 
   **Content Types**: `application/json`
   """
-  @spec webhooks_create_webhook_endpoint(
-          body :: Polarex.WebhookEndpointCreate.t(),
-          opts :: keyword
-        ) :: {:ok, Polarex.WebhookEndpoint.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def webhooks_create_webhook_endpoint(body, opts \\ []) do
+  @spec create_webhook_endpoint(body :: Polarex.WebhookEndpointCreate.t(), opts :: keyword) ::
+          {:ok, Polarex.WebhookEndpoint.t()} | {:error, Polarex.Error.t()}
+  def create_webhook_endpoint(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.Webhooks, :webhooks_create_webhook_endpoint},
+      call: {Polarex.Webhooks, :create_webhook_endpoint},
       url: "/v1/webhooks/endpoints",
       body: body,
       method: :post,
@@ -42,14 +40,14 @@ defmodule Polarex.Webhooks do
 
   **Scopes**: `webhooks:write`
   """
-  @spec webhooks_delete_webhook_endpoint(id :: String.t(), opts :: keyword) ::
-          :ok | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def webhooks_delete_webhook_endpoint(id, opts \\ []) do
+  @spec delete_webhook_endpoint(id :: String.t(), opts :: keyword) ::
+          {:ok, nil} | {:error, Polarex.Error.t()}
+  def delete_webhook_endpoint(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Webhooks, :webhooks_delete_webhook_endpoint},
+      call: {Polarex.Webhooks, :delete_webhook_endpoint},
       url: "/v1/webhooks/endpoints/#{id}",
       method: :delete,
       response: [
@@ -68,15 +66,14 @@ defmodule Polarex.Webhooks do
 
   **Scopes**: `webhooks:read` `webhooks:write`
   """
-  @spec webhooks_get_webhook_endpoint(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.WebhookEndpoint.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def webhooks_get_webhook_endpoint(id, opts \\ []) do
+  @spec get_webhook_endpoint(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.WebhookEndpoint.t()} | {:error, Polarex.Error.t()}
+  def get_webhook_endpoint(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Webhooks, :webhooks_get_webhook_endpoint},
+      call: {Polarex.Webhooks, :get_webhook_endpoint},
       url: "/v1/webhooks/endpoints/#{id}",
       method: :get,
       response: [
@@ -110,10 +107,9 @@ defmodule Polarex.Webhooks do
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
 
   """
-  @spec webhooks_list_webhook_deliveries(opts :: keyword) ::
-          {:ok, Polarex.ListResourceWebhookDelivery.t()}
-          | {:error, Polarex.HTTPValidationError.t()}
-  def webhooks_list_webhook_deliveries(opts \\ []) do
+  @spec list_webhook_deliveries(opts :: keyword) ::
+          {:ok, Polarex.ListResourceWebhookDelivery.t()} | {:error, Polarex.Error.t()}
+  def list_webhook_deliveries(opts \\ []) do
     client = opts[:client] || @default_client
 
     query =
@@ -131,7 +127,7 @@ defmodule Polarex.Webhooks do
 
     client.request(%{
       args: [],
-      call: {Polarex.Webhooks, :webhooks_list_webhook_deliveries},
+      call: {Polarex.Webhooks, :list_webhook_deliveries},
       url: "/v1/webhooks/deliveries",
       method: :get,
       query: query,
@@ -158,16 +154,15 @@ defmodule Polarex.Webhooks do
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
 
   """
-  @spec webhooks_list_webhook_endpoints(opts :: keyword) ::
-          {:ok, Polarex.ListResourceWebhookEndpoint.t()}
-          | {:error, Polarex.HTTPValidationError.t()}
-  def webhooks_list_webhook_endpoints(opts \\ []) do
+  @spec list_webhook_endpoints(opts :: keyword) ::
+          {:ok, Polarex.ListResourceWebhookEndpoint.t()} | {:error, Polarex.Error.t()}
+  def list_webhook_endpoints(opts \\ []) do
     client = opts[:client] || @default_client
     query = Keyword.take(opts, [:format, :limit, :organization_id, :page])
 
     client.request(%{
       args: [],
-      call: {Polarex.Webhooks, :webhooks_list_webhook_endpoints},
+      call: {Polarex.Webhooks, :list_webhook_endpoints},
       url: "/v1/webhooks/endpoints",
       method: :get,
       query: query,
@@ -186,14 +181,14 @@ defmodule Polarex.Webhooks do
 
   **Scopes**: `webhooks:write`
   """
-  @spec webhooks_redeliver_webhook_event(id :: String.t(), opts :: keyword) ::
-          {:ok, map} | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def webhooks_redeliver_webhook_event(id, opts \\ []) do
+  @spec redeliver_webhook_event(id :: String.t(), opts :: keyword) ::
+          {:ok, map} | {:error, Polarex.Error.t()}
+  def redeliver_webhook_event(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Webhooks, :webhooks_redeliver_webhook_event},
+      call: {Polarex.Webhooks, :redeliver_webhook_event},
       url: "/v1/webhooks/events/#{id}/redeliver",
       method: :post,
       response: [
@@ -212,15 +207,14 @@ defmodule Polarex.Webhooks do
 
   **Scopes**: `webhooks:write`
   """
-  @spec webhooks_reset_webhook_endpoint_secret(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.WebhookEndpoint.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def webhooks_reset_webhook_endpoint_secret(id, opts \\ []) do
+  @spec reset_webhook_endpoint_secret(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.WebhookEndpoint.t()} | {:error, Polarex.Error.t()}
+  def reset_webhook_endpoint_secret(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Webhooks, :webhooks_reset_webhook_endpoint_secret},
+      call: {Polarex.Webhooks, :reset_webhook_endpoint_secret},
       url: "/v1/webhooks/endpoints/#{id}/secret",
       method: :patch,
       response: [
@@ -243,19 +237,17 @@ defmodule Polarex.Webhooks do
 
   **Content Types**: `application/json`
   """
-  @spec webhooks_update_webhook_endpoint(
+  @spec update_webhook_endpoint(
           id :: String.t(),
           body :: Polarex.WebhookEndpointUpdate.t(),
           opts :: keyword
-        ) ::
-          {:ok, Polarex.WebhookEndpoint.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def webhooks_update_webhook_endpoint(id, body, opts \\ []) do
+        ) :: {:ok, Polarex.WebhookEndpoint.t()} | {:error, Polarex.Error.t()}
+  def update_webhook_endpoint(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id, body: body],
-      call: {Polarex.Webhooks, :webhooks_update_webhook_endpoint},
+      call: {Polarex.Webhooks, :update_webhook_endpoint},
       url: "/v1/webhooks/endpoints/#{id}",
       body: body,
       method: :patch,

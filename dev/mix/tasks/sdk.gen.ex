@@ -22,10 +22,12 @@ defmodule Mix.Tasks.Sdk.Gen do
 
   @impl Mix.Task
   def run(_args) do
-    version = @spec_path |> File.read!() |> JSON.decode!() |> get_in(["info", "version"])
+    spec = @spec_path |> File.read!() |> JSON.decode!()
+    version = get_in(spec, ["info", "version"])
     generated_dirs = generated_dirs!()
 
-    %OpenAPI.State{files: files} = OpenAPI.run(@profile, [@spec_path])
+    %OpenAPI.State{files: files, operations: operations} = OpenAPI.run(@profile, [@spec_path])
+    check_operations!(operations, spec)
     written = MapSet.new(files, &Path.expand(&1.location))
 
     if MapSet.size(written) == 0 do
@@ -42,10 +44,32 @@ defmodule Mix.Tasks.Sdk.Gen do
     write_api_version!(version)
 
     Mix.shell().info(
-      "Generated #{MapSet.size(written)} modules for Polar API #{version}, " <>
-        "deleted #{length(stale)} stale"
+      "Generated #{MapSet.size(written)} modules and #{length(operations)} operations " <>
+        "for Polar API #{version}, deleted #{length(stale)} stale"
     )
   end
+
+  @methods ~w(get put post delete options head patch trace)
+
+  # Every operation in the spec gets exactly one function, and no two share a name.
+  defp check_operations!(operations, spec) do
+    names = Enum.map(operations, &{&1.module_name, &1.function_name})
+
+    in_spec =
+      for {_path, item} <- spec["paths"], {method, _op} <- item, method in @methods, reduce: 0 do
+        count -> count + 1
+      end
+
+    check_names!(Enum.uniq(names -- Enum.uniq(names)), length(names), in_spec)
+  end
+
+  defp check_names!([], count, count), do: :ok
+
+  defp check_names!([], generated, in_spec),
+    do: Mix.raise("Generated #{generated} operations, the spec has #{in_spec}")
+
+  defp check_names!(duplicates, _generated, _in_spec),
+    do: Mix.raise("Operations share a name: #{inspect(duplicates)}")
 
   # Without both subdirectories, generated and hand-written modules (such as
   # lib/polarex/support) would share a directory and the cleanup could delete

@@ -19,23 +19,18 @@ defmodule Polarex.CustomerSessions do
 
   **Content Types**: `application/json`
   """
-  @spec customer_sessions_create(
+  @spec create(
           body ::
             Polarex.CustomerSessionCustomerExternalIDCreate.t()
             | Polarex.CustomerSessionCustomerIDCreate.t(),
           opts :: keyword
-        ) ::
-          {:ok, Polarex.CustomerSession.t()}
-          | {:error,
-             Polarex.AmbiguousExternalCustomerID.t()
-             | Polarex.HTTPValidationError.t()
-             | Polarex.HostedPortalUnavailable.t()}
-  def customer_sessions_create(body, opts \\ []) do
+        ) :: {:ok, Polarex.CustomerSession.t()} | {:error, Polarex.Error.t()}
+  def create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.CustomerSessions, :customer_sessions_create},
+      call: {Polarex.CustomerSessions, :create},
       url: "/v1/customer-sessions/",
       body: body,
       method: :post,

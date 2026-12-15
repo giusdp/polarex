@@ -21,7 +21,7 @@ defmodule Polarex.Support.ClientTest do
               items: [],
               pagination: %Polarex.Pagination{total_count: 0}
             }} =
-             Polarex.Products.products_list([])
+             Polarex.Products.list([])
   end
 
   test "per-call req_options win over the application environment" do
@@ -31,7 +31,7 @@ defmodule Polarex.Support.ClientTest do
       Req.Test.json(conn, %{"items" => [], "pagination" => %{"total_count" => 0, "max_page" => 0}})
     end)
 
-    assert {:ok, _list} = Polarex.Products.products_list(req_options: [plug: {Req.Test, Polarex}])
+    assert {:ok, _list} = Polarex.Products.list(req_options: [plug: {Req.Test, Polarex}])
   end
 
   test "does not retry mutating requests and returns a typed error" do
@@ -40,7 +40,7 @@ defmodule Polarex.Support.ClientTest do
     end)
 
     assert {:error, %Polarex.Error{status: 500, message: "HTTP response status: 500"}} =
-             Polarex.Customers.customers_create(%Polarex.CustomerTeamCreate{type: "team"})
+             Polarex.Customers.create(%Polarex.CustomerTeamCreate{type: "team"})
   end
 
   test "decodes validation errors on 422" do
@@ -59,7 +59,7 @@ defmodule Polarex.Support.ClientTest do
     end)
 
     assert {:error, %Polarex.Error{status: 422, validation_errors: [error]}} =
-             Polarex.Customers.customers_create(%Polarex.CustomerTeamCreate{type: "team"})
+             Polarex.Customers.create(%Polarex.CustomerTeamCreate{type: "team"})
 
     assert %Polarex.ValidationError{loc: ["body", "email"], msg: "value is not a valid email"} =
              error
@@ -70,7 +70,7 @@ defmodule Polarex.Support.ClientTest do
       Plug.Conn.send_resp(conn, 204, "")
     end)
 
-    assert {:ok, nil} = Polarex.Customers.customers_delete("cus-1")
+    assert {:ok, nil} = Polarex.Customers.delete("cus-1")
   end
 
   test "encodes nested structs in request bodies" do
@@ -85,7 +85,7 @@ defmodule Polarex.Support.ClientTest do
       Req.Test.json(conn, %{"message" => "irrelevant"})
     end)
 
-    Polarex.Customers.customers_create(%Polarex.CustomerTeamCreate{
+    Polarex.Customers.create(%Polarex.CustomerTeamCreate{
       type: "team",
       owner: %Polarex.MemberOwnerCreate{email: "owner@example.com"}
     })
@@ -95,7 +95,7 @@ defmodule Polarex.Support.ClientTest do
     Req.Test.expect(Polarex, &Req.Test.transport_error(&1, :econnrefused))
 
     assert {:error, %Polarex.Error{status: nil, reason: :econnrefused}} =
-             Polarex.Products.products_list(req_options: [retry: false])
+             Polarex.Products.list(req_options: [retry: false])
   end
 
   test "emits telemetry with the operation" do
@@ -105,10 +105,10 @@ defmodule Polarex.Support.ClientTest do
       Req.Test.json(conn, %{"items" => [], "pagination" => %{"total_count" => 0, "max_page" => 0}})
     end)
 
-    Polarex.Products.products_list([])
+    Polarex.Products.list([])
 
     assert_received {[:polarex, :request, :stop], ^ref, %{duration: _},
-                     %{operation: {Polarex.Products, :products_list}, method: :get}}
+                     %{operation: {Polarex.Products, :list}, method: :get}}
   end
 
   test "pins the Polar-Version header to the generated API version" do
@@ -120,7 +120,7 @@ defmodule Polarex.Support.ClientTest do
       Req.Test.json(conn, %{"items" => [], "pagination" => %{"total_count" => 0, "max_page" => 0}})
     end)
 
-    assert {:ok, _list} = Polarex.Products.products_list([])
+    assert {:ok, _list} = Polarex.Products.list([])
   end
 
   test "a per-call Polar-Version header wins over the pinned one" do
@@ -130,7 +130,7 @@ defmodule Polarex.Support.ClientTest do
       Req.Test.json(conn, %{"items" => [], "pagination" => %{"total_count" => 0, "max_page" => 0}})
     end)
 
-    assert {:ok, _list} = Polarex.Products.products_list(headers: [{"Polar-Version", "2000-01"}])
+    assert {:ok, _list} = Polarex.Products.list(headers: [{"Polar-Version", "2000-01"}])
   end
 
   describe "request bodies" do
@@ -140,7 +140,7 @@ defmodule Polarex.Support.ClientTest do
         Req.Test.json(conn, %{})
       end)
 
-      Polarex.Customers.customers_create(%Polarex.CustomerTeamCreate{type: "team"})
+      Polarex.Customers.create(%Polarex.CustomerTeamCreate{type: "team"})
     end
 
     test "send a plain map as given, nil as null" do
@@ -149,7 +149,7 @@ defmodule Polarex.Support.ClientTest do
         Req.Test.json(conn, %{})
       end)
 
-      Polarex.Subscriptions.subscriptions_update("sub", %{pending_update: nil})
+      Polarex.Subscriptions.update("sub", %{pending_update: nil})
     end
 
     test "send nils inside a map nested in a struct" do
@@ -158,7 +158,7 @@ defmodule Polarex.Support.ClientTest do
         Req.Test.json(conn, %{})
       end)
 
-      Polarex.Customers.customers_create(%Polarex.CustomerTeamCreate{
+      Polarex.Customers.create(%Polarex.CustomerTeamCreate{
         type: "team",
         metadata: %{"plan" => nil}
       })
@@ -176,7 +176,7 @@ defmodule Polarex.Support.ClientTest do
         Req.Test.json(conn, @empty_page)
       end)
 
-      assert {:ok, _page} = Polarex.Subscriptions.subscriptions_list(product_id: ["a", "b"])
+      assert {:ok, _page} = Polarex.Subscriptions.list(product_id: ["a", "b"])
     end
 
     test "encode a map in the deepObject style" do
@@ -191,9 +191,7 @@ defmodule Polarex.Support.ClientTest do
       end)
 
       assert {:ok, _page} =
-               Polarex.Subscriptions.subscriptions_list(
-                 metadata: %{"plan" => "pro", "seats" => [1, 2]}
-               )
+               Polarex.Subscriptions.list(metadata: %{"plan" => "pro", "seats" => [1, 2]})
     end
 
     test "send dates as ISO 8601 and leave out nils" do
@@ -207,7 +205,7 @@ defmodule Polarex.Support.ClientTest do
       end)
 
       assert {:ok, _page} =
-               Polarex.Subscriptions.subscriptions_list(
+               Polarex.Subscriptions.list(
                  started_after: ~U[2026-01-02 03:04:05Z],
                  active: true,
                  customer_id: nil
@@ -231,7 +229,7 @@ defmodule Polarex.Support.ClientTest do
                 message: "Slow down",
                 retry_after: 7,
                 headers: %{"retry-after" => ["7"]}
-              }} = Polarex.Events.events_ingest(%Polarex.EventsIngest{events: []})
+              }} = Polarex.Events.ingest(%Polarex.EventsIngest{events: []})
     end
 
     test "tell conflicts apart by type" do
@@ -242,7 +240,7 @@ defmodule Polarex.Support.ClientTest do
       end)
 
       assert {:error, %Polarex.Error{status: 409, type: "CheckoutLocked", retry_after: nil}} =
-               Polarex.Checkouts.checkouts_create(%Polarex.CheckoutProductsCreate{
+               Polarex.Checkouts.create(%Polarex.CheckoutProductsCreate{
                  products: ["p"]
                })
     end
@@ -260,7 +258,7 @@ defmodule Polarex.Support.ClientTest do
       end)
 
       assert {:error, %Polarex.Error{status: 422, message: "value is not a valid email"}} =
-               Polarex.Customers.customers_create(%Polarex.CustomerTeamCreate{type: "team"})
+               Polarex.Customers.create(%Polarex.CustomerTeamCreate{type: "team"})
     end
   end
 
@@ -270,7 +268,7 @@ defmodule Polarex.Support.ClientTest do
     end)
 
     assert {:ok, ["unexpected"]} =
-             Polarex.Checkouts.checkouts_create(%Polarex.CheckoutProductsCreate{products: ["p"]})
+             Polarex.Checkouts.create(%Polarex.CheckoutProductsCreate{products: ["p"]})
   end
 
   defp read_json(conn) do

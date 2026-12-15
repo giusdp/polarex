@@ -16,7 +16,7 @@ defmodule Polarex.Benefits do
 
   **Content Types**: `application/json`
   """
-  @spec benefits_create(
+  @spec create(
           body ::
             Polarex.BenefitCustomCreate.t()
             | Polarex.BenefitDiscordCreate.t()
@@ -37,13 +37,13 @@ defmodule Polarex.Benefits do
            | Polarex.BenefitLicenseKeys.t()
            | Polarex.BenefitMeterCredit.t()
            | Polarex.BenefitSlackSharedChannel.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.NotPermitted.t()}
-  def benefits_create(body, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.Benefits, :benefits_create},
+      call: {Polarex.Benefits, :create},
       url: "/v1/benefits/",
       body: body,
       method: :post,
@@ -92,18 +92,13 @@ defmodule Polarex.Benefits do
 
   **Scopes**: `benefits:write`
   """
-  @spec benefits_delete(id :: String.t(), opts :: keyword) ::
-          :ok
-          | {:error,
-             Polarex.HTTPValidationError.t()
-             | Polarex.NotPermitted.t()
-             | Polarex.ResourceNotFound.t()}
-  def benefits_delete(id, opts \\ []) do
+  @spec delete(id :: String.t(), opts :: keyword) :: {:ok, nil} | {:error, Polarex.Error.t()}
+  def delete(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Benefits, :benefits_delete},
+      call: {Polarex.Benefits, :delete},
       url: "/v1/benefits/#{id}",
       method: :delete,
       response: [
@@ -129,16 +124,15 @@ defmodule Polarex.Benefits do
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
 
   """
-  @spec benefits_files(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.ListResourceBenefitDownloadableFile.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def benefits_files(id, opts \\ []) do
+  @spec files(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.ListResourceBenefitDownloadableFile.t()} | {:error, Polarex.Error.t()}
+  def files(id, opts \\ []) do
     client = opts[:client] || @default_client
     query = Keyword.take(opts, [:limit, :page])
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Benefits, :benefits_files},
+      call: {Polarex.Benefits, :files},
       url: "/v1/benefits/#{id}/files",
       method: :get,
       query: query,
@@ -158,7 +152,7 @@ defmodule Polarex.Benefits do
 
   **Scopes**: `benefits:read` `benefits:write`
   """
-  @spec benefits_get(id :: String.t(), opts :: keyword) ::
+  @spec get(id :: String.t(), opts :: keyword) ::
           {:ok,
            Polarex.BenefitCustom.t()
            | Polarex.BenefitDiscord.t()
@@ -168,13 +162,13 @@ defmodule Polarex.Benefits do
            | Polarex.BenefitLicenseKeys.t()
            | Polarex.BenefitMeterCredit.t()
            | Polarex.BenefitSlackSharedChannel.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def benefits_get(id, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def get(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Benefits, :benefits_get},
+      call: {Polarex.Benefits, :get},
       url: "/v1/benefits/#{id}",
       method: :get,
       response: [
@@ -215,16 +209,15 @@ defmodule Polarex.Benefits do
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
 
   """
-  @spec benefits_grants(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.ListResourceBenefitGrant.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def benefits_grants(id, opts \\ []) do
+  @spec grants(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.ListResourceBenefitGrant.t()} | {:error, Polarex.Error.t()}
+  def grants(id, opts \\ []) do
     client = opts[:client] || @default_client
     query = Keyword.take(opts, [:customer_id, :is_granted, :limit, :member_id, :page])
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Benefits, :benefits_grants},
+      call: {Polarex.Benefits, :grants},
       url: "/v1/benefits/#{id}/grants",
       method: :get,
       query: query,
@@ -260,9 +253,9 @@ defmodule Polarex.Benefits do
     * `metadata`: Filter by metadata key-value pairs. It uses the `deepObject` style, e.g. `?metadata[key]=value`.
 
   """
-  @spec benefits_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourceBenefit.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def benefits_list(opts \\ []) do
+  @spec list(opts :: keyword) ::
+          {:ok, Polarex.ListResourceBenefit.t()} | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
 
     query =
@@ -283,7 +276,7 @@ defmodule Polarex.Benefits do
 
     client.request(%{
       args: [],
-      call: {Polarex.Benefits, :benefits_list},
+      call: {Polarex.Benefits, :list},
       url: "/v1/benefits/",
       method: :get,
       query: query,
@@ -306,7 +299,7 @@ defmodule Polarex.Benefits do
 
   **Content Types**: `application/json`
   """
-  @spec benefits_update(
+  @spec update(
           id :: String.t(),
           body ::
             Polarex.BenefitCustomUpdate.t()
@@ -328,13 +321,13 @@ defmodule Polarex.Benefits do
            | Polarex.BenefitLicenseKeys.t()
            | Polarex.BenefitMeterCredit.t()
            | Polarex.BenefitSlackSharedChannel.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def benefits_update(id, body, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def update(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id, body: body],
-      call: {Polarex.Benefits, :benefits_update},
+      call: {Polarex.Benefits, :update},
       url: "/v1/benefits/#{id}",
       body: body,
       method: :patch,

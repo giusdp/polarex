@@ -16,7 +16,7 @@ defmodule Polarex.Discounts do
 
   **Content Types**: `application/json`
   """
-  @spec discounts_create(
+  @spec create(
           body :: Polarex.DiscountFixedCreate.t() | Polarex.DiscountPercentageCreate.t(),
           opts :: keyword
         ) ::
@@ -25,13 +25,13 @@ defmodule Polarex.Discounts do
            | Polarex.DiscountFixedRepeatDuration.t()
            | Polarex.DiscountPercentageOnceForeverDuration.t()
            | Polarex.DiscountPercentageRepeatDuration.t()}
-          | {:error, Polarex.HTTPValidationError.t()}
-  def discounts_create(body, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [body: body],
-      call: {Polarex.Discounts, :discounts_create},
+      call: {Polarex.Discounts, :create},
       url: "/v1/discounts/",
       body: body,
       method: :post,
@@ -61,14 +61,13 @@ defmodule Polarex.Discounts do
 
   **Scopes**: `discounts:write`
   """
-  @spec discounts_delete(id :: String.t(), opts :: keyword) ::
-          :ok | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def discounts_delete(id, opts \\ []) do
+  @spec delete(id :: String.t(), opts :: keyword) :: {:ok, nil} | {:error, Polarex.Error.t()}
+  def delete(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Discounts, :discounts_delete},
+      call: {Polarex.Discounts, :delete},
       url: "/v1/discounts/#{id}",
       method: :delete,
       response: [
@@ -87,19 +86,19 @@ defmodule Polarex.Discounts do
 
   **Scopes**: `discounts:read` `discounts:write`
   """
-  @spec discounts_get(id :: String.t(), opts :: keyword) ::
+  @spec get(id :: String.t(), opts :: keyword) ::
           {:ok,
            Polarex.DiscountFixedOnceForeverDuration.t()
            | Polarex.DiscountFixedRepeatDuration.t()
            | Polarex.DiscountPercentageOnceForeverDuration.t()
            | Polarex.DiscountPercentageRepeatDuration.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def discounts_get(id, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def get(id, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id],
-      call: {Polarex.Discounts, :discounts_get},
+      call: {Polarex.Discounts, :get},
       url: "/v1/discounts/#{id}",
       method: :get,
       response: [
@@ -134,15 +133,15 @@ defmodule Polarex.Discounts do
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
 
   """
-  @spec discounts_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourceDiscount.t()} | {:error, Polarex.HTTPValidationError.t()}
-  def discounts_list(opts \\ []) do
+  @spec list(opts :: keyword) ::
+          {:ok, Polarex.ListResourceDiscount.t()} | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
     query = Keyword.take(opts, [:limit, :organization_id, :page, :query, :sorting])
 
     client.request(%{
       args: [],
-      call: {Polarex.Discounts, :discounts_list},
+      call: {Polarex.Discounts, :list},
       url: "/v1/discounts/",
       method: :get,
       query: query,
@@ -165,19 +164,19 @@ defmodule Polarex.Discounts do
 
   **Content Types**: `application/json`
   """
-  @spec discounts_update(id :: String.t(), body :: Polarex.DiscountUpdate.t(), opts :: keyword) ::
+  @spec update(id :: String.t(), body :: Polarex.DiscountUpdate.t(), opts :: keyword) ::
           {:ok,
            Polarex.DiscountFixedOnceForeverDuration.t()
            | Polarex.DiscountFixedRepeatDuration.t()
            | Polarex.DiscountPercentageOnceForeverDuration.t()
            | Polarex.DiscountPercentageRepeatDuration.t()}
-          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
-  def discounts_update(id, body, opts \\ []) do
+          | {:error, Polarex.Error.t()}
+  def update(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
     client.request(%{
       args: [id: id, body: body],
-      call: {Polarex.Discounts, :discounts_update},
+      call: {Polarex.Discounts, :update},
       url: "/v1/discounts/#{id}",
       body: body,
       method: :patch,

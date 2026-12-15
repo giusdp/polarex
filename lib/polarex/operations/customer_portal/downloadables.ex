@@ -1,6 +1,6 @@
-defmodule Polarex.Downloadables do
+defmodule Polarex.CustomerPortal.Downloadables do
   @moduledoc """
-  Provides API endpoint related to downloadables
+  Provides API endpoint related to customer portal/downloadables
   """
 
   @default_client Polarex.Support.Client
@@ -17,16 +17,15 @@ defmodule Polarex.Downloadables do
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
 
   """
-  @spec customer_portal_downloadables_list(opts :: keyword) ::
-          {:ok, Polarex.ListResourceDownloadableRead.t()}
-          | {:error, Polarex.HTTPValidationError.t()}
-  def customer_portal_downloadables_list(opts \\ []) do
+  @spec list(opts :: keyword) ::
+          {:ok, Polarex.ListResourceDownloadableRead.t()} | {:error, Polarex.Error.t()}
+  def list(opts \\ []) do
     client = opts[:client] || @default_client
     query = Keyword.take(opts, [:benefit_id, :limit, :page])
 
     client.request(%{
       args: [],
-      call: {Polarex.Downloadables, :customer_portal_downloadables_list},
+      call: {Polarex.CustomerPortal.Downloadables, :list},
       url: "/v1/customer-portal/downloadables/",
       method: :get,
       query: query,
