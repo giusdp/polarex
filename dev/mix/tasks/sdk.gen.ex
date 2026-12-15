@@ -17,6 +17,7 @@ defmodule Mix.Tasks.Sdk.Gen do
   """
   use Mix.Task
 
+  alias OpenAPI.Reader.State
   alias Polarex.Generator.Webhooks
 
   @requirements ["app.start"]
@@ -31,7 +32,7 @@ defmodule Mix.Tasks.Sdk.Gen do
     version = get_in(spec, ["info", "version"])
     generated_dirs = generated_dirs!()
 
-    %OpenAPI.State{files: files, operations: operations} = OpenAPI.run(@profile, [@spec_path])
+    %OpenAPI.State{files: files, operations: operations} = generate(spec)
     check_operations!(operations, spec)
     written = MapSet.new(files, &Path.expand(&1.location))
 
@@ -53,6 +54,20 @@ defmodule Mix.Tasks.Sdk.Gen do
       "Generated #{MapSet.size(written)} modules and #{length(operations)} operations " <>
         "for Polar API #{version}, deleted #{length(stale)} stale"
     )
+  end
+
+  # `OpenAPI.run/2` reads the spec with a YAML parser, which takes minutes on
+  # the JSON file, so the read phase is given the already decoded spec.
+  defp generate(spec) do
+    path = Path.expand(@spec_path)
+    state = @profile |> OpenAPI.Call.new([path]) |> OpenAPI.State.new()
+    reader = state |> OpenAPI.Reader.Config.new() |> State.new()
+    reader = %{reader | files: %{path => spec}, base_file: path, current_file: path, last_ref_file: path}
+    %State{spec: read, schema_specs_by_path: by_path} = OpenAPI.Spec.decode(reader, path)
+
+    %{state | spec: read, schema_specs_by_path: by_path}
+    |> OpenAPI.Processor.run()
+    |> OpenAPI.Renderer.run()
   end
 
   @methods ~w(get put post delete options head patch trace)
