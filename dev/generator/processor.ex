@@ -37,8 +37,7 @@ defmodule Polarex.Generator.Processor do
 
   @impl OpenAPI.Processor
   def ignore_schema?(_state, %Schema{properties: properties, additional_properties: extra})
-      when map_size(properties) > 0 and (is_struct(extra, Schema) or is_tuple(extra)),
-      do: true
+      when map_size(properties) > 0 and (is_struct(extra, Schema) or is_tuple(extra)), do: true
 
   def ignore_schema?(state, schema), do: OpenAPI.Processor.ignore_schema?(state, schema)
 
@@ -47,11 +46,9 @@ defmodule Polarex.Generator.Processor do
   def schema_format(state, schema), do: OpenAPI.Processor.schema_format(state, schema)
 
   @impl OpenAPI.Processor
-  def schema_module_and_type(_state, %Processed{output_format: :none, type_name: :map}),
-    do: {nil, :map}
+  def schema_module_and_type(_state, %Processed{output_format: :none, type_name: :map}), do: {nil, :map}
 
-  def schema_module_and_type(state, schema),
-    do: OpenAPI.Processor.schema_module_and_type(state, schema)
+  def schema_module_and_type(state, schema), do: OpenAPI.Processor.schema_module_and_type(state, schema)
 
   @doc "Splits an operation id into its module segments and its function segment."
   @spec split_id(Operation.t()) :: {[String.t()], String.t()}

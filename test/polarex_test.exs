@@ -10,14 +10,15 @@ defmodule PolarexTest do
     test "yields the items of every page" do
       Req.Test.expect(Polarex, 3, &page(&1, 3))
 
-      assert Polarex.stream(&Polarex.Subscriptions.list/1, external_customer_id: "c", limit: 2)
+      assert (&Polarex.Subscriptions.list/1)
+             |> Polarex.stream(external_customer_id: "c", limit: 2)
              |> Enum.map(& &1.id) == ["1-a", "1-b", "2-a", "2-b", "3-a", "3-b"]
     end
 
     test "fetches a page only when the previous one is used up" do
       Req.Test.expect(Polarex, 1, &page(&1, 3))
 
-      assert Polarex.stream(&Polarex.Subscriptions.list/1) |> Enum.take(2) |> length() == 2
+      assert (&Polarex.Subscriptions.list/1) |> Polarex.stream() |> Enum.take(2) |> length() == 2
     end
 
     test "follows cursor pagination" do
@@ -30,7 +31,7 @@ defmodule PolarexTest do
         })
       end)
 
-      assert Polarex.stream(&Polarex.Events.list/1) |> Enum.map(& &1.id) == ["1", "2"]
+      assert (&Polarex.Events.list/1) |> Polarex.stream() |> Enum.map(& &1.id) == ["1", "2"]
     end
 
     test "raises the error of a failed page" do

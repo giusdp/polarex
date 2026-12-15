@@ -97,12 +97,8 @@ defmodule Polarex.Webhook do
     end)
   end
 
-  defp fetch_headers(%{
-         "webhook-id" => id,
-         "webhook-timestamp" => timestamp,
-         "webhook-signature" => signatures
-       }),
-       do: {:ok, id, timestamp, signatures}
+  defp fetch_headers(%{"webhook-id" => id, "webhook-timestamp" => timestamp, "webhook-signature" => signatures}),
+    do: {:ok, id, timestamp, signatures}
 
   defp fetch_headers(_headers), do: {:error, :missing_headers}
 
@@ -116,18 +112,20 @@ defmodule Polarex.Webhook do
   defp check_age(sent_at, opts) do
     now = opts |> Keyword.get_lazy(:now, &DateTime.utc_now/0) |> DateTime.to_unix()
 
-    case abs(now - sent_at) <= Keyword.get(opts, :tolerance, @tolerance) do
-      true -> :ok
-      false -> {:error, :stale}
+    if abs(now - sent_at) <= Keyword.get(opts, :tolerance, @tolerance) do
+      :ok
+    else
+      {:error, :stale}
     end
   end
 
   defp check_signatures(signatures, secret, content) do
     macs = for key <- keys(secret), do: :crypto.mac(:hmac, :sha256, key, content)
 
-    case Enum.any?(String.split(signatures), &signed?(&1, macs)) do
-      true -> :ok
-      false -> {:error, :invalid_signature}
+    if Enum.any?(String.split(signatures), &signed?(&1, macs)) do
+      :ok
+    else
+      {:error, :invalid_signature}
     end
   end
 

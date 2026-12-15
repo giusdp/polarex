@@ -40,7 +40,7 @@ defmodule Polarex.WebhookTest do
     end
 
     test "rejects a timestamp outside the tolerance" do
-      headers = signed(@body, @key, DateTime.add(@now, -301))
+      headers = signed(@body, @key, DateTime.shift(@now, second: -301))
       assert Webhook.verify(@body, headers, @secret, now: @now) == {:error, :stale}
       assert Webhook.verify(@body, headers, @secret, now: @now, tolerance: 400) == :ok
     end

@@ -55,11 +55,9 @@ defmodule Polarex.Support.Client do
     end)
   end
 
-  defp stop_metadata({:ok, %Req.Response{status: status}}, {:ok, _value}),
-    do: %{result: :ok, status: status}
+  defp stop_metadata({:ok, %Req.Response{status: status}}, {:ok, _value}), do: %{result: :ok, status: status}
 
-  defp stop_metadata(_response, {:error, error}),
-    do: %{result: :error, status: error.status, error: error}
+  defp stop_metadata(_response, {:error, error}), do: %{result: :error, status: error.status, error: error}
 
   defp build_request(%{method: method, url: url} = descriptor) do
     [
@@ -68,8 +66,7 @@ defmodule Polarex.Support.Client do
       body: encode_body(descriptor[:body]),
       params: descriptor |> Map.get(:query, []) |> encode_query(),
       auth: {:bearer, Application.fetch_env!(:polarex, :access_token)},
-      headers:
-        [{"content-type", "application/json"}] ++ Keyword.get(descriptor.opts, :headers, []),
+      headers: [{"content-type", "application/json"}] ++ Keyword.get(descriptor.opts, :headers, []),
       retry: retry_policy(method)
     ]
     |> Keyword.merge(Application.get_env(:polarex, :req_options, []))
@@ -84,12 +81,10 @@ defmodule Polarex.Support.Client do
   defp retry_policy(_method), do: false
 
   defp handle_response({:ok, %Req.Response{status: status, body: body}}, _descriptor)
-       when status < 300 and body in [nil, ""],
-       do: {:ok, nil}
+       when status < 300 and body in [nil, ""], do: {:ok, nil}
 
-  defp handle_response({:ok, %Req.Response{status: status, body: body}}, descriptor)
-       when status < 300,
-       do: {:ok, Translator.translate(response_type(descriptor, status), body)}
+  defp handle_response({:ok, %Req.Response{status: status, body: body}}, descriptor) when status < 300,
+    do: {:ok, Translator.translate(response_type(descriptor, status), body)}
 
   defp handle_response({:ok, %Req.Response{status: status, body: body} = response}, descriptor) do
     validation_errors =
@@ -120,14 +115,11 @@ defmodule Polarex.Support.Client do
   defp error_type(%{"error" => type}) when is_binary(type), do: type
   defp error_type(_body), do: nil
 
-  defp error_message(_status, _body, [%Polarex.ValidationError{msg: msg} | _])
-       when is_binary(msg),
-       do: msg
+  defp error_message(_status, _body, [%Polarex.ValidationError{msg: msg} | _]) when is_binary(msg), do: msg
 
   defp error_message(_status, %{"detail" => detail}, _errors) when is_binary(detail), do: detail
 
-  defp error_message(_status, %{"message" => message}, _errors) when is_binary(message),
-    do: message
+  defp error_message(_status, %{"message" => message}, _errors) when is_binary(message), do: message
 
   defp error_message(status, _body, _errors), do: "HTTP response status: #{status}"
 
@@ -165,14 +157,12 @@ defmodule Polarex.Support.Client do
     |> to_json()
   end
 
-  defp to_json(map) when is_map(map),
-    do: Map.new(map, fn {key, value} -> {key, to_json(value)} end)
+  defp to_json(map) when is_map(map), do: Map.new(map, fn {key, value} -> {key, to_json(value)} end)
 
   defp to_json(list) when is_list(list), do: Enum.map(list, &to_json/1)
   defp to_json(value), do: value
 
-  defp encode_query(query),
-    do: Enum.flat_map(query, fn {key, value} -> query_pairs(key, value) end)
+  defp encode_query(query), do: Enum.flat_map(query, fn {key, value} -> query_pairs(key, value) end)
 
   defp query_pairs(_key, nil), do: []
   defp query_pairs(key, list) when is_list(list), do: Enum.flat_map(list, &query_pairs(key, &1))

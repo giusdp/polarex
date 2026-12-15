@@ -65,11 +65,9 @@ defmodule Mix.Tasks.Sdk.Gen do
 
   defp check_names!([], count, count), do: :ok
 
-  defp check_names!([], generated, in_spec),
-    do: Mix.raise("Generated #{generated} operations, the spec has #{in_spec}")
+  defp check_names!([], generated, in_spec), do: Mix.raise("Generated #{generated} operations, the spec has #{in_spec}")
 
-  defp check_names!(duplicates, _generated, _in_spec),
-    do: Mix.raise("Operations share a name: #{inspect(duplicates)}")
+  defp check_names!(duplicates, _generated, _in_spec), do: Mix.raise("Operations share a name: #{inspect(duplicates)}")
 
   # Without both subdirectories, generated and hand-written modules (such as
   # lib/polarex/support) would share a directory and the cleanup could delete

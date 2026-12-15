@@ -63,8 +63,7 @@ defmodule Polarex do
 
   defp next_page(_pagination, _page, []), do: :done
 
-  defp next_page(%{max_page: max_page}, page, _items)
-       when is_integer(max_page) and page < max_page, do: page + 1
+  defp next_page(%{max_page: max_page}, page, _items) when is_integer(max_page) and page < max_page, do: page + 1
 
   defp next_page(%{has_next_page: true}, page, _items), do: page + 1
   defp next_page(_pagination, _page, _items), do: :done

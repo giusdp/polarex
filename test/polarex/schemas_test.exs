@@ -46,8 +46,7 @@ defmodule Polarex.SchemasTest do
   defp sample({:const, value}, _depth), do: value
   defp sample({:enum, [value | _]}, _depth), do: value
 
-  defp sample({:union, types}, depth),
-    do: types |> Enum.reject(&(&1 == :null)) |> hd() |> sample(depth)
+  defp sample({:union, types}, depth), do: types |> Enum.reject(&(&1 == :null)) |> hd() |> sample(depth)
 
   defp sample([type], depth), do: [sample(type, depth)]
 

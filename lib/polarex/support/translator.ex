@@ -15,9 +15,8 @@ defmodule Polarex.Support.Translator do
   @spec translate(type, term) :: term
   def translate(_type, nil), do: nil
 
-  def translate({:string, format}, body)
-      when format in [:date_time, "date-time"] and is_binary(body),
-      do: parse_datetime(body)
+  def translate({:string, format}, body) when format in [:date_time, "date-time"] and is_binary(body),
+    do: parse_datetime(body)
 
   def translate({:string, "date"}, body) when is_binary(body), do: parse_date(body)
   def translate(:integer, body) when is_binary(body), do: parse_integer(body)

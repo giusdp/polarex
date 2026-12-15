@@ -57,6 +57,7 @@ defmodule Polarex.MixProject do
       {:telemetry, "~> 1.4"},
       {:plug, "~> 1.20", only: :test},
       {:oapi_generator, "~> 0.4.0", only: :dev, runtime: false},
+      {:styler, "~> 1.12", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.40", only: :dev, runtime: false}
     ]
   end

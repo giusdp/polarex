@@ -189,7 +189,7 @@ defmodule Polarex.Support.ClientTest do
   describe "query parameters" do
     test "repeat a list's values under one key" do
       Req.Test.expect(Polarex, fn conn ->
-        assert URI.query_decoder(conn.query_string) |> Enum.to_list() == [
+        assert conn.query_string |> URI.query_decoder() |> Enum.to_list() == [
                  {"product_id", "a"},
                  {"product_id", "b"}
                ]
@@ -202,7 +202,7 @@ defmodule Polarex.Support.ClientTest do
 
     test "encode a map in the deepObject style" do
       Req.Test.expect(Polarex, fn conn ->
-        assert URI.query_decoder(conn.query_string) |> Enum.sort() == [
+        assert conn.query_string |> URI.query_decoder() |> Enum.sort() == [
                  {"metadata[plan]", "pro"},
                  {"metadata[seats]", "1"},
                  {"metadata[seats]", "2"}
