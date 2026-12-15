@@ -1,3 +1,13 @@
+## [1.2.0](https://github.com/giusdp/polarex/compare/v1.1.0...v1.2.0) (2026-12-15)
+
+### Features
+
+* **webhook:** decode webhook data into its struct ([ee23017](https://github.com/giusdp/polarex/commit/ee23017926de98e252a6e06f6dadf7d3c63e1b62))
+
+### Bug Fixes
+
+* **build:** read openapi.json as json in sdk.gen ([1d349d7](https://github.com/giusdp/polarex/commit/1d349d7e7bde9c5f9bce6b1e2c717df026fede2e))
+
 ## [1.1.0](https://github.com/giusdp/polarex/compare/v1.0.0...v1.1.0) (2026-12-15)
 
 ### Features
