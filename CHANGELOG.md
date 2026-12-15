@@ -1,3 +1,5 @@
+## [0.13.1](https://github.com/giusdp/polarex/compare/v0.13.0...v0.13.1) (2026-12-15)
+
 ## [0.13.0](https://github.com/giusdp/polarex/compare/v0.12.0...v0.13.0) (2026-12-07)
 
 ### Features
