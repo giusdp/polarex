@@ -20,14 +20,17 @@ defmodule Polarex.Webhook do
         handle(subscription)
       end
 
-  `data` is the event's JSON object as Polar sent it, with string keys. To work
-  with a struct, decode it with the translator the operations use:
-
-      Polarex.Support.Translator.translate({Polarex.Subscription, :t}, data)
+  `data` is the event's struct, such as `%Polarex.Subscription{}`, decoded as
+  the operations decode their responses (`Polarex.Webhook.Types` lists the
+  structs). For an event type without a generated schema, or a body that does
+  not fit its schema, it is the JSON object as Polar sent it, with string keys.
 
   Each delivery's `webhook-id` is the event's id: it stays the same across
   retries, so use it to drop duplicates.
   """
+  alias Polarex.Support.Translator
+  alias Polarex.Webhook.Types
+
   @tolerance 300
 
   @typedoc "Request headers, as a map or a list of pairs such as `conn.req_headers`."
@@ -36,9 +39,10 @@ defmodule Polarex.Webhook do
 
   @typedoc """
   A decoded event: its `type`, such as `"subscription.updated"`, its
-  `timestamp` and its `data`, the JSON object as Polar sent it (string keys).
+  `timestamp` and its `data`, the event's struct, or the JSON object as Polar
+  sent it (string keys) when the type has no struct or the body does not fit it.
   """
-  @type event :: %{type: String.t(), timestamp: DateTime.t(), data: map}
+  @type event :: %{type: String.t(), timestamp: DateTime.t(), data: struct | map}
 
   @type verify_error :: :missing_headers | :invalid_timestamp | :stale | :invalid_signature
 
@@ -70,14 +74,15 @@ defmodule Polarex.Webhook do
   Decodes a webhook body without verifying it.
 
   Returns `{:error, :invalid_payload}` unless the body is a JSON object with a
-  string `type`, an ISO 8601 `timestamp` and an object `data`.
+  string `type`, an ISO 8601 `timestamp` and an object `data`. Never raises:
+  `data` that does not decode into its struct stays a map.
   """
   @spec decode(binary) :: {:ok, event} | {:error, :invalid_payload}
   def decode(raw_body) do
     with {:ok, %{"type" => type, "timestamp" => sent_at, "data" => data}}
          when is_binary(type) and is_binary(sent_at) and is_map(data) <- JSON.decode(raw_body),
          {:ok, timestamp, _offset} <- DateTime.from_iso8601(sent_at) do
-      {:ok, %{type: type, timestamp: timestamp, data: data}}
+      {:ok, %{type: type, timestamp: timestamp, data: decode_data(type, data)}}
     else
       _invalid -> {:error, :invalid_payload}
     end
@@ -88,6 +93,20 @@ defmodule Polarex.Webhook do
           {:ok, event} | {:error, verify_error | :invalid_payload}
   def event(raw_body, headers, secret, opts \\ []) do
     with :ok <- verify(raw_body, headers, secret, opts), do: decode(raw_body)
+  end
+
+  defp decode_data(type, data) do
+    case Types.data_type(type) do
+      nil -> data
+      data_type -> translate(data_type, data)
+    end
+  end
+
+  defp translate(data_type, data) do
+    case Translator.translate(data_type, data) do
+      %_{} = decoded -> decoded
+      _unfit -> data
+    end
   end
 
   defp normalize_headers(headers) do

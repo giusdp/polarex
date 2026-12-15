@@ -100,13 +100,13 @@ Then, in the webhook's controller:
 
 ```elixir
 case Polarex.Webhook.event(conn.assigns.raw_body, conn.req_headers, secret) do
-  {:ok, %{type: "subscription.active", data: %{"customer" => %{"external_id" => customer_id}}}} -> activate(customer_id)
+  {:ok, %{type: "subscription.active", data: %Polarex.Subscription{customer: %{external_id: customer_id}}}} -> activate(customer_id)
   {:ok, _other_event} -> :ignore
   {:error, _reason} -> :reject # answer 403
 end
 ```
 
-The event has `type`, `timestamp` (a `DateTime`, for ordering deliveries) and `data`. In this release `data` is the event's JSON object as Polar sent it, a map with string keys; `Polarex.Support.Translator.translate({Polarex.Subscription, :t}, data)` turns a subscription into its struct.
+The event has `type`, `timestamp` (a `DateTime`, for ordering deliveries) and `data`, the event's struct: `%Polarex.Subscription{}` for `subscription.*`, `%Polarex.Order{}` for `order.*`, and so on, with nested structs and dates decoded as in API responses. For an event type without a schema in the library (`Polarex.Webhook.Types` lists those with one), `data` is the JSON object as Polar sent it, a map with string keys.
 
 ## Retries
 

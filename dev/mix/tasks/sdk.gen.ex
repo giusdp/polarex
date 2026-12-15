@@ -10,9 +10,14 @@ defmodule Mix.Tasks.Sdk.Gen do
   after generation succeeds.
 
   Also writes `Polarex.APIVersion`, which pins the `Polar-Version` request
-  header to the spec's `info.version`.
+  header to the spec's `info.version`, and `Polarex.Webhook.Types`, the struct
+  of each webhook event's data (see `Polarex.Generator.Webhooks`). Both are
+  rewritten on every run, outside the generator's subdirectories, so the
+  cleanup never deletes them.
   """
   use Mix.Task
+
+  alias Polarex.Generator.Webhooks
 
   @requirements ["app.start"]
 
@@ -42,6 +47,7 @@ defmodule Mix.Tasks.Sdk.Gen do
 
     Enum.each(stale, &File.rm!/1)
     write_api_version!(version)
+    write_webhook_types!(spec, files)
 
     Mix.shell().info(
       "Generated #{MapSet.size(written)} modules and #{length(operations)} operations " <>
@@ -84,6 +90,23 @@ defmodule Mix.Tasks.Sdk.Gen do
         _ ->
           Mix.raise("sdk.gen needs :#{key} set in the :oapi_generator output config")
       end
+    end
+  end
+
+  defp write_webhook_types!(spec, files) do
+    base = Application.fetch_env!(:oapi_generator, String.to_atom(@profile))[:output][:base_module]
+
+    structs =
+      for %OpenAPI.Renderer.File{module: module, schemas: schemas} <- files,
+          Enum.any?(schemas, &(&1.type_name == :t)),
+          into: MapSet.new(),
+          do: module
+
+    resolved = Webhooks.resolve(spec, base, structs)
+    Webhooks.write!(resolved)
+
+    for {event, {:missing, schemas}} <- resolved do
+      Mix.shell().info("Webhook #{event} keeps its data as a map: #{Enum.join(schemas, ", ")} not generated")
     end
   end
 

@@ -61,14 +61,50 @@ defmodule Polarex.WebhookTest do
   end
 
   describe "decode/1" do
-    test "decodes the type, the timestamp and the data as sent" do
-      assert Webhook.decode(@body) ==
-               {:ok,
-                %{
-                  type: "subscription.created",
-                  timestamp: ~U[2026-12-15 11:59:58Z],
-                  data: %{"id" => "sub_1", "status" => "active", "amount" => 1000}
-                }}
+    test "decodes the data of a subscription event into its struct" do
+      body =
+        event("subscription.updated", %{
+          "id" => "sub_1",
+          "status" => "active",
+          "amount" => 1000,
+          "current_period_end" => "2027-01-15T12:00:00Z",
+          "customer" => %{"id" => "cus_1", "external_id" => "user_1", "created_at" => "2026-01-01T00:00:00Z"},
+          "product" => %{"id" => "prod_1", "name" => "Pro", "created_at" => "2026-02-01T00:00:00Z"},
+          "meters" => [%{"id" => "sm_1", "consumed_units" => 3.0}]
+        })
+
+      assert {:ok, %{type: "subscription.updated", timestamp: ~U[2026-12-15 11:59:58Z], data: subscription}} =
+               Webhook.decode(body)
+
+      assert %Polarex.Subscription{
+               id: "sub_1",
+               status: "active",
+               amount: 1000,
+               current_period_end: ~U[2027-01-15 12:00:00Z],
+               customer: %Polarex.SubscriptionCustomer{external_id: "user_1", created_at: ~U[2026-01-01 00:00:00Z]},
+               product: %Polarex.Product{name: "Pro", created_at: ~U[2026-02-01 00:00:00Z]},
+               meters: [%Polarex.SubscriptionMeter{id: "sm_1", consumed_units: 3.0}]
+             } = subscription
+    end
+
+    test "decodes order and customer events into their structs" do
+      order = event("order.paid", %{"id" => "ord_1", "status" => "paid", "customer" => %{"id" => "cus_1"}})
+
+      assert {:ok, %{data: %Polarex.Order{id: "ord_1", customer: %Polarex.OrderCustomer{id: "cus_1"}}}} =
+               Webhook.decode(order)
+
+      customer = event("customer.created", %{"id" => "cus_1", "type" => "team", "name" => "Acme"})
+      assert {:ok, %{data: %Polarex.CustomerTeam{id: "cus_1", name: "Acme"}}} = Webhook.decode(customer)
+    end
+
+    test "keeps the data of an unknown event type as sent" do
+      assert {:ok, %{type: "thing.happened", data: %{"id" => "x_1"}}} =
+               Webhook.decode(event("thing.happened", %{"id" => "x_1"}))
+    end
+
+    test "keeps data that fits none of its structs as sent" do
+      data = %{"id" => "cus_1", "type" => "robot"}
+      assert {:ok, %{type: "customer.updated", data: ^data}} = Webhook.decode(event("customer.updated", data))
     end
 
     test "rejects a body that is not an event" do
@@ -82,11 +118,25 @@ defmodule Polarex.WebhookTest do
   end
 
   test "event/4 verifies, then decodes" do
-    assert {:ok, %{type: "subscription.created", data: %{"id" => "sub_1"}}} =
+    assert {:ok, %{type: "subscription.created", data: %Polarex.Subscription{id: "sub_1"}}} =
              Webhook.event(@body, signed(@body, @key), @secret, now: @now)
 
     assert Webhook.event(@body, signed(@body, "wrong"), @secret, now: @now) ==
              {:error, :invalid_signature}
+  end
+
+  test "every event type's data names generated schemas" do
+    for {_event, type} <- Polarex.Webhook.Types.all(), {module, :t} <- modules(type) do
+      assert Code.ensure_loaded?(module)
+      assert function_exported?(module, :__fields__, 1)
+    end
+  end
+
+  defp modules({:union, types}), do: types
+  defp modules(type), do: [type]
+
+  defp event(type, data) do
+    JSON.encode!(%{"type" => type, "timestamp" => "2026-12-15T11:59:58Z", "data" => data})
   end
 
   defp signed(body, key, at \\ @now) do

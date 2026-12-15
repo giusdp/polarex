@@ -9,5 +9,5 @@
     "lib/polarex/support/**/*.{ex,exs}"
   ],
   # Generated code keeps the plain formatter, so a regeneration stays formatted.
-  subdirectories: ["lib/polarex/operations", "lib/polarex/schemas"]
+  subdirectories: ["lib/polarex/operations", "lib/polarex/schemas", "lib/polarex/webhook"]
 ]
