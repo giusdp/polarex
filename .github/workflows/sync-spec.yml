@@ -109,7 +109,7 @@ jobs:
             docker run --rm \
               -v /tmp/openapi.previous.json:/specs/previous.json:ro \
               -v "${{ github.workspace }}/openapi.json:/specs/current.json:ro" \
-              tufin/oasdiff:latest "$@"
+              tufin/oasdiff:v1.45.0@sha256:735f2507ec8d680b28d4d156b1d6597165b7100bbad077c01e3c2bc8f39c4831 "$@"
           }
 
           run_oasdiff changelog /specs/previous.json /specs/current.json --format json > /tmp/changelog.json
