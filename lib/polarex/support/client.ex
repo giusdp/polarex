@@ -4,9 +4,7 @@ defmodule Polarex.Support.Client do
   successful responses into their structs.
 
   Extra `Req` options can be set globally with `config :polarex, req_options:`
-  and per call with the `req_options:` option; the per-call ones win. Emits
-  `[:polarex, :request, :start | :stop | :exception]` telemetry events with the
-  operation, method and url as metadata.
+  and per call with the `req_options:` option; the per-call ones win.
 
   Requests are only retried when they are safe to repeat (GET); mutating
   requests are never retried automatically. Override through `req_options` if
@@ -25,6 +23,21 @@ defmodule Polarex.Support.Client do
   Query parameters given a list repeat the key (`product_id=a&product_id=b`),
   a map is sent in the deepObject style (`metadata[plan]=pro`), dates are sent
   in ISO 8601 and `nil` values are left out.
+
+  ## Telemetry
+
+  Each call runs in a `:telemetry.span/3` under `[:polarex, :request]`:
+
+    * `[:polarex, :request, :start]` - measurements `:system_time` and
+      `:monotonic_time`; metadata `:operation` (`{module, function}`, such as
+      `{Polarex.Checkouts, :create}`), `:method` and `:url` (the request path)
+    * `[:polarex, :request, :stop]` - measurements `:duration` and
+      `:monotonic_time`; the start metadata plus `:result` (`:ok` or `:error`),
+      `:status` (the HTTP status, `nil` when no response came) and, on
+      `:error`, `:error` (the `Polarex.Error`)
+    * `[:polarex, :request, :exception]` - measurements `:duration` and
+      `:monotonic_time`; the start metadata plus `:kind`, `:reason` and
+      `:stacktrace`
   """
   alias Polarex.Support.Translator
 
@@ -36,15 +49,17 @@ defmodule Polarex.Support.Client do
     metadata = %{operation: call, method: method, url: url}
 
     :telemetry.span([:polarex, :request], metadata, fn ->
-      result =
-        descriptor
-        |> build_request()
-        |> Req.request()
-        |> handle_response(descriptor)
-
-      {result, Map.put(metadata, :result, elem(result, 0))}
+      response = descriptor |> build_request() |> Req.request()
+      result = handle_response(response, descriptor)
+      {result, Map.merge(metadata, stop_metadata(response, result))}
     end)
   end
+
+  defp stop_metadata({:ok, %Req.Response{status: status}}, {:ok, _value}),
+    do: %{result: :ok, status: status}
+
+  defp stop_metadata(_response, {:error, error}),
+    do: %{result: :error, status: error.status, error: error}
 
   defp build_request(%{method: method, url: url} = descriptor) do
     [

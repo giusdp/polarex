@@ -98,17 +98,38 @@ defmodule Polarex.Support.ClientTest do
              Polarex.Products.list(req_options: [retry: false])
   end
 
-  test "emits telemetry with the operation" do
+  test "emits telemetry with the operation and status" do
     ref = :telemetry_test.attach_event_handlers(self(), [[:polarex, :request, :stop]])
 
-    Req.Test.expect(Polarex, fn conn ->
-      Req.Test.json(conn, %{"items" => [], "pagination" => %{"total_count" => 0, "max_page" => 0}})
-    end)
-
+    Req.Test.expect(Polarex, &Req.Test.json(&1, @empty_page))
     Polarex.Products.list([])
 
     assert_received {[:polarex, :request, :stop], ^ref, %{duration: _},
-                     %{operation: {Polarex.Products, :list}, method: :get}}
+                     %{
+                       operation: {Polarex.Products, :list},
+                       method: :get,
+                       url: "/v1/products/",
+                       result: :ok,
+                       status: 200
+                     }}
+  end
+
+  test "emits telemetry with the error of a failed call" do
+    ref = :telemetry_test.attach_event_handlers(self(), [[:polarex, :request, :stop]])
+
+    Req.Test.expect(Polarex, fn conn ->
+      conn |> Plug.Conn.put_status(404) |> Req.Test.json(%{"error" => "ResourceNotFound"})
+    end)
+
+    Polarex.Subscriptions.revoke("sub")
+
+    assert_received {[:polarex, :request, :stop], ^ref, _measurements,
+                     %{
+                       operation: {Polarex.Subscriptions, :revoke},
+                       result: :error,
+                       status: 404,
+                       error: %Polarex.Error{type: "ResourceNotFound"}
+                     }}
   end
 
   test "pins the Polar-Version header to the generated API version" do
