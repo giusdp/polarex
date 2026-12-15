@@ -1,3 +1,16 @@
+## [1.1.0](https://github.com/giusdp/polarex/compare/v1.0.0...v1.1.0) (2026-12-15)
+
+### Features
+
+* **client:** stream list pages and add status and error to telemetry ([31f1ef4](https://github.com/giusdp/polarex/commit/31f1ef47e95ff852e9cc44a51d73c2252561a38c))
+* **webhook:** verify and decode polar webhooks ([64f0011](https://github.com/giusdp/polarex/commit/64f0011549a2a3c5a706c158121363fee6dfa11a))
+
+### Bug Fixes
+
+* **api:** name operations from their ids, drop duplicate modules, fix specs and metadata ([1764465](https://github.com/giusdp/polarex/commit/176446592f2e22fd2d8db57964bf32c87159308f))
+* **build:** require elixir 1.18 and pin oasdiff ([f5529dc](https://github.com/giusdp/polarex/commit/f5529dc407a5a7dbe049b9dca503adaae1cc8bbd))
+* **client:** send null, encode list and map queries, type errors, decode without raising ([d629fe7](https://github.com/giusdp/polarex/commit/d629fe70ba2d32c597c996713c48a49267fbcf50))
+
 ## [1.0.0](https://github.com/giusdp/polarex/compare/v0.13.1...v1.0.0) (2026-12-15)
 
 ### ⚠ BREAKING CHANGES
