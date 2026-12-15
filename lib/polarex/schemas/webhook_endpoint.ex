@@ -8,6 +8,7 @@ defmodule Polarex.WebhookEndpoint do
           created_at: DateTime.t(),
           enabled: boolean,
           events: [String.t()],
+          external_id: String.t() | nil,
           format: String.t(),
           id: String.t(),
           modified_at: DateTime.t() | nil,
@@ -23,6 +24,7 @@ defmodule Polarex.WebhookEndpoint do
     :created_at,
     :enabled,
     :events,
+    :external_id,
     :format,
     :id,
     :modified_at,
@@ -90,6 +92,7 @@ defmodule Polarex.WebhookEndpoint do
           "organization.updated"
         ]
       ],
+      external_id: {:union, [:string, :null]},
       format: {:enum, ["raw", "discord", "slack", "mcp"]},
       id: {:string, "uuid4"},
       modified_at: {:union, [{:string, "date-time"}, :null]},

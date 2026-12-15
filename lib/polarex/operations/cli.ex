@@ -6,6 +6,49 @@ defmodule Polarex.Cli do
   @default_client Polarex.Support.Client
 
   @doc """
+  Create Benefit Grant
+
+  Manually grant a benefit to a customer or one of their members.
+
+  Use either Polar IDs for every reference or external IDs for every reference.
+  Fulfillment is asynchronous: the returned grant may not yet be granted.
+  Meter-credit benefits cannot be granted manually.
+
+  **Scopes**: `benefits:write`
+
+  ## Request Body
+
+  **Content Types**: `application/json`
+  """
+  @spec benefit_grants_create(
+          body :: Polarex.BenefitGrantCreate.t() | Polarex.BenefitGrantCreateExternal.t(),
+          opts :: keyword
+        ) ::
+          {:ok, Polarex.BenefitGrant.t()}
+          | {:error, Polarex.BenefitGrantAlreadyExists.t() | Polarex.HTTPValidationError.t()}
+  def benefit_grants_create(body, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [body: body],
+      call: {Polarex.Cli, :benefit_grants_create},
+      url: "/v1/benefit-grants/",
+      body: body,
+      method: :post,
+      request: [
+        {"application/json",
+         {:union, [{Polarex.BenefitGrantCreate, :t}, {Polarex.BenefitGrantCreateExternal, :t}]}}
+      ],
+      response: [
+        {201, {Polarex.BenefitGrant, :t}},
+        {409, {Polarex.BenefitGrantAlreadyExists, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
   List Benefit Grants
 
   List benefit grants across all benefits accessible to the authenticated subject.
@@ -17,6 +60,10 @@ defmodule Polarex.Cli do
     * `organization_id`: Filter by organization ID.
     * `customer_id`: Filter by customer ID.
     * `external_customer_id`: Filter by customer external ID.
+    * `benefit_id`: Filter by benefit ID.
+    * `external_benefit_id`: Filter by benefit external ID.
+    * `member_id`: Filter by member ID.
+    * `external_member_id`: Filter by member external ID.
     * `is_granted`: Filter by granted status. If `true`, only granted benefits will be returned. If `false`, only revoked benefits will be returned. 
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
@@ -30,10 +77,14 @@ defmodule Polarex.Cli do
 
     query =
       Keyword.take(opts, [
+        :benefit_id,
         :customer_id,
+        :external_benefit_id,
         :external_customer_id,
+        :external_member_id,
         :is_granted,
         :limit,
+        :member_id,
         :organization_id,
         :page,
         :sorting
@@ -47,6 +98,85 @@ defmodule Polarex.Cli do
       query: query,
       response: [
         {200, {Polarex.ListResourceBenefitGrant, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
+  Revoke Benefit Grant
+
+  Manually revoke a benefit grant, including grants from purchases.
+
+  Revocation is asynchronous. Once manually revoked, this grant cannot be
+  reactivated by renewal or fulfillment retries. Other grants may still
+  provide access to the benefit. To undo a manual revocation, update the grant.
+  Repeating this request is safe.
+
+  **Scopes**: `benefits:write`
+  """
+  @spec benefit_grants_revoke(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.BenefitGrant.t()}
+          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
+  def benefit_grants_revoke(id, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [id: id],
+      call: {Polarex.Cli, :benefit_grants_revoke},
+      url: "/v1/benefit-grants/#{id}",
+      method: :delete,
+      response: [
+        {200, {Polarex.BenefitGrant, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
+  Update Benefit Grant
+
+  Undo a manual revocation by setting `manually_revoked_at` to `None`.
+
+  The grant keeps its original recipient and purchase, if any.
+  Fulfillment is asynchronous. Repeating this request is safe.
+  A purchase-scoped benefit is re-granted if the purchase still provides access.
+
+  **Scopes**: `benefits:write`
+
+  ## Request Body
+
+  **Content Types**: `application/json`
+  """
+  @spec benefit_grants_update(
+          id :: String.t(),
+          body :: Polarex.BenefitGrantUpdate.t(),
+          opts :: keyword
+        ) ::
+          {:ok, Polarex.BenefitGrant.t()}
+          | {:error,
+             Polarex.BenefitGrantAlreadyExists.t()
+             | Polarex.HTTPValidationError.t()
+             | Polarex.NotPermitted.t()
+             | Polarex.ResourceNotFound.t()}
+  def benefit_grants_update(id, body, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [id: id, body: body],
+      call: {Polarex.Cli, :benefit_grants_update},
+      url: "/v1/benefit-grants/#{id}",
+      body: body,
+      method: :patch,
+      request: [{"application/json", {Polarex.BenefitGrantUpdate, :t}}],
+      response: [
+        {200, {Polarex.BenefitGrant, :t}},
+        {403, {Polarex.NotPermitted, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {409, {Polarex.BenefitGrantAlreadyExists, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
       ],
       opts: opts
@@ -85,7 +215,7 @@ defmodule Polarex.Cli do
            | Polarex.BenefitLicenseKeys.t()
            | Polarex.BenefitMeterCredit.t()
            | Polarex.BenefitSlackSharedChannel.t()}
-          | {:error, Polarex.HTTPValidationError.t()}
+          | {:error, Polarex.HTTPValidationError.t() | Polarex.NotPermitted.t()}
   def benefits_create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
@@ -122,6 +252,7 @@ defmodule Polarex.Cli do
             {Polarex.BenefitMeterCredit, :t},
             {Polarex.BenefitSlackSharedChannel, :t}
           ]}},
+        {403, {Polarex.NotPermitted, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
       ],
       opts: opts
@@ -296,7 +427,10 @@ defmodule Polarex.Cli do
     * `organization_id`: Filter by organization ID.
     * `type`: Filter by benefit type.
     * `id`: Filter by benefit IDs.
+    * `external_id`: Filter by benefit external ID.
     * `exclude_id`: Exclude benefits with these IDs.
+    * `catalog_id`: Filter by catalog ID.
+    * `catalog_status`: Filter by catalog status.
     * `query`: Filter by description.
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
@@ -311,7 +445,10 @@ defmodule Polarex.Cli do
 
     query =
       Keyword.take(opts, [
+        :catalog_id,
+        :catalog_status,
         :exclude_id,
+        :external_id,
         :id,
         :limit,
         :metadata,
@@ -424,13 +561,8 @@ defmodule Polarex.Cli do
 
   **Content Types**: `application/json`
   """
-  @spec checkout_links_create(
-          body ::
-            Polarex.CheckoutLinkCreateProduct.t()
-            | Polarex.CheckoutLinkCreateProductPrice.t()
-            | Polarex.CheckoutLinkCreateProducts.t(),
-          opts :: keyword
-        ) :: {:ok, Polarex.CheckoutLink.t()} | {:error, Polarex.HTTPValidationError.t()}
+  @spec checkout_links_create(body :: Polarex.CheckoutLinkCreateProducts.t(), opts :: keyword) ::
+          {:ok, Polarex.CheckoutLink.t()} | {:error, Polarex.HTTPValidationError.t()}
   def checkout_links_create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
@@ -440,15 +572,7 @@ defmodule Polarex.Cli do
       url: "/v1/checkout-links/",
       body: body,
       method: :post,
-      request: [
-        {"application/json",
-         {:union,
-          [
-            {Polarex.CheckoutLinkCreateProduct, :t},
-            {Polarex.CheckoutLinkCreateProductPrice, :t},
-            {Polarex.CheckoutLinkCreateProducts, :t}
-          ]}}
-      ],
+      request: [{"application/json", {Polarex.CheckoutLinkCreateProducts, :t}}],
       response: [{201, {Polarex.CheckoutLink, :t}}, {422, {Polarex.HTTPValidationError, :t}}],
       opts: opts
     })
@@ -581,6 +705,40 @@ defmodule Polarex.Cli do
   end
 
   @doc """
+  Create Checkout Session
+
+  Create a checkout session.
+
+  **Scopes**: `checkouts:write`
+
+  ## Request Body
+
+  **Content Types**: `application/json`
+  """
+  @spec checkouts_create(
+          body :: Polarex.CheckoutProductsCreate.t() | Polarex.CheckoutProductsExternalCreate.t(),
+          opts :: keyword
+        ) :: {:ok, Polarex.Checkout.t()} | {:error, Polarex.HTTPValidationError.t()}
+  def checkouts_create(body, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [body: body],
+      call: {Polarex.Cli, :checkouts_create},
+      url: "/v1/checkouts/",
+      body: body,
+      method: :post,
+      request: [
+        {"application/json",
+         {:union,
+          [{Polarex.CheckoutProductsCreate, :t}, {Polarex.CheckoutProductsExternalCreate, :t}]}}
+      ],
+      response: [{201, {Polarex.Checkout, :t}}, {422, {Polarex.HTTPValidationError, :t}}],
+      opts: opts
+    })
+  end
+
+  @doc """
   Get Checkout Session
 
   Get a checkout session by ID.
@@ -618,10 +776,13 @@ defmodule Polarex.Cli do
 
     * `organization_id`: Filter by organization ID.
     * `product_id`: Filter by product ID.
+    * `external_product_id`: Filter by product external ID.
     * `customer_id`: Filter by customer ID.
     * `external_customer_id`: Filter by customer external ID.
     * `status`: Filter by checkout session status.
     * `query`: Filter by customer email.
+    * `created_after`: Only include checkout sessions created after this date.
+    * `created_before`: Only include checkout sessions created before this date.
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
@@ -634,8 +795,11 @@ defmodule Polarex.Cli do
 
     query =
       Keyword.take(opts, [
+        :created_after,
+        :created_before,
         :customer_id,
         :external_customer_id,
+        :external_product_id,
         :limit,
         :organization_id,
         :page,
@@ -653,6 +817,57 @@ defmodule Polarex.Cli do
       query: query,
       response: [
         {200, {Polarex.ListResourceCheckout, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
+  Update Checkout Session
+
+  Update a checkout session.
+
+  **Scopes**: `checkouts:write`
+
+  ## Request Body
+
+  **Content Types**: `application/json`
+  """
+  @spec checkouts_update(id :: String.t(), body :: Polarex.CheckoutUpdate.t(), opts :: keyword) ::
+          {:ok, Polarex.Checkout.t()}
+          | {:error,
+             Polarex.AlreadyActiveSubscriptionError.t()
+             | Polarex.DiscountRedemptionLimitReached.t()
+             | Polarex.HTTPValidationError.t()
+             | Polarex.NotOpenCheckout.t()
+             | Polarex.NotPermitted.t()
+             | Polarex.PaymentNotReady.t()
+             | Polarex.ResourceNotFound.t()
+             | Polarex.TrialAlreadyRedeemed.t()}
+  def checkouts_update(id, body, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [id: id, body: body],
+      call: {Polarex.Cli, :checkouts_update},
+      url: "/v1/checkouts/#{id}",
+      body: body,
+      method: :patch,
+      request: [{"application/json", {Polarex.CheckoutUpdate, :t}}],
+      response: [
+        {200, {Polarex.Checkout, :t}},
+        {403,
+         {:union,
+          [
+            {Polarex.AlreadyActiveSubscriptionError, :t},
+            {Polarex.DiscountRedemptionLimitReached, :t},
+            {Polarex.NotOpenCheckout, :t},
+            {Polarex.NotPermitted, :t},
+            {Polarex.PaymentNotReady, :t},
+            {Polarex.TrialAlreadyRedeemed, :t}
+          ]}},
+        {404, {Polarex.ResourceNotFound, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
       ],
       opts: opts
@@ -800,6 +1015,8 @@ defmodule Polarex.Cli do
     * `organization_id`: Filter by organization ID.
     * `query`: Filter by custom field name or slug.
     * `type`: Filter by custom field type.
+    * `catalog_id`: Filter by catalog ID.
+    * `catalog_status`: Filter by catalog status.
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
@@ -809,7 +1026,18 @@ defmodule Polarex.Cli do
           {:ok, Polarex.ListResourceCustomField.t()} | {:error, Polarex.HTTPValidationError.t()}
   def custom_fields_list(opts \\ []) do
     client = opts[:client] || @default_client
-    query = Keyword.take(opts, [:limit, :organization_id, :page, :query, :sorting, :type])
+
+    query =
+      Keyword.take(opts, [
+        :catalog_id,
+        :catalog_status,
+        :limit,
+        :organization_id,
+        :page,
+        :query,
+        :sorting,
+        :type
+      ])
 
     client.request(%{
       args: [],
@@ -891,6 +1119,65 @@ defmodule Polarex.Cli do
   end
 
   @doc """
+  Credit Customer Meter
+
+  Manually grant credits on a customer meter.
+
+  Returns the `meter.credited` event. The customer meter balance is updated
+  before the response is returned, unless the meter is being updated
+  concurrently, in which case it catches up shortly after.
+
+  **Scopes**: `customers:write`
+
+  ## Request Body
+
+  **Content Types**: `application/json`
+  """
+  @spec customer_meters_credits(
+          body ::
+            Polarex.CustomerMeterCreditsExternalIDCreate.t()
+            | Polarex.CustomerMeterCreditsIDCreate.t(),
+          opts :: keyword
+        ) ::
+          {:ok, Polarex.MeterCreditEvent.t()}
+          | {:error,
+             Polarex.AmbiguousExternalCustomerID.t()
+             | Polarex.CustomerMeterCreditExternalIDConflict.t()
+             | Polarex.HTTPValidationError.t()
+             | Polarex.NotPermitted.t()}
+  def customer_meters_credits(body, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [body: body],
+      call: {Polarex.Cli, :customer_meters_credits},
+      url: "/v1/customer-meters/credits",
+      body: body,
+      method: :post,
+      request: [
+        {"application/json",
+         {:union,
+          [
+            {Polarex.CustomerMeterCreditsExternalIDCreate, :t},
+            {Polarex.CustomerMeterCreditsIDCreate, :t}
+          ]}}
+      ],
+      response: [
+        {201, {Polarex.MeterCreditEvent, :t}},
+        {403, {Polarex.NotPermitted, :t}},
+        {409,
+         {:union,
+          [
+            {Polarex.AmbiguousExternalCustomerID, :t},
+            {Polarex.CustomerMeterCreditExternalIDConflict, :t}
+          ]}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
   Get Customer Meter
 
   Get a customer meter by ID.
@@ -930,6 +1217,7 @@ defmodule Polarex.Cli do
     * `customer_id`: Filter by customer ID.
     * `external_customer_id`: Filter by external customer ID.
     * `meter_id`: Filter by meter ID.
+    * `external_meter_id`: Filter by meter external ID.
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
@@ -944,6 +1232,7 @@ defmodule Polarex.Cli do
       Keyword.take(opts, [
         :customer_id,
         :external_customer_id,
+        :external_meter_id,
         :limit,
         :meter_id,
         :organization_id,
@@ -959,6 +1248,43 @@ defmodule Polarex.Cli do
       query: query,
       response: [
         {200, {Polarex.ListResourceCustomerMeter, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
+  Reverse Customer Meter Credit
+
+  Reverse a manual credit, removing the units the customer hasn't used yet.
+
+  Works once per credit, within 7 days and in the current billing period.
+  Returns a `meter.credited` event with negative units and
+  `parent_id` set to the reversed credit.
+
+  **Scopes**: `customers:write`
+  """
+  @spec customer_meters_reverse_credit(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.MeterCreditEvent.t()}
+          | {:error,
+             Polarex.CustomerMeterCreditNotReversible.t()
+             | Polarex.HTTPValidationError.t()
+             | Polarex.NotPermitted.t()
+             | Polarex.ResourceNotFound.t()}
+  def customer_meters_reverse_credit(id, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [id: id],
+      call: {Polarex.Cli, :customer_meters_reverse_credit},
+      url: "/v1/customer-meters/credits/#{id}/reverse",
+      method: :post,
+      response: [
+        {201, {Polarex.MeterCreditEvent, :t}},
+        {403, {Polarex.NotPermitted, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {409, {Polarex.CustomerMeterCreditNotReversible, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
       ],
       opts: opts
@@ -2242,7 +2568,7 @@ defmodule Polarex.Cli do
   **Scopes**: `events:read` `events:write`
   """
   @spec events_get(id :: String.t(), opts :: keyword) ::
-          {:ok, map | Polarex.UserEvent.t()}
+          {:ok, map | Polarex.MeterCreditEvent.t() | Polarex.UserEvent.t()}
           | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
   def events_get(id, opts \\ []) do
     client = opts[:client] || @default_client
@@ -2253,7 +2579,7 @@ defmodule Polarex.Cli do
       url: "/v1/events/#{id}",
       method: :get,
       response: [
-        {200, {:union, [:map, {Polarex.UserEvent, :t}]}},
+        {200, {:union, [:map, {Polarex.MeterCreditEvent, :t}, {Polarex.UserEvent, :t}]}},
         {404, {Polarex.ResourceNotFound, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
       ],
@@ -2541,6 +2867,7 @@ defmodule Polarex.Cli do
           {:ok, Polarex.LicenseKeyRead.t()}
           | {:error,
              Polarex.HTTPValidationError.t()
+             | Polarex.NotPermitted.t()
              | Polarex.ResourceNotFound.t()
              | Polarex.Unauthorized.t()}
   def license_keys_update(id, body, opts \\ []) do
@@ -2556,6 +2883,7 @@ defmodule Polarex.Cli do
       response: [
         {200, {Polarex.LicenseKeyRead, :t}},
         {401, {Polarex.Unauthorized, :t}},
+        {403, {Polarex.NotPermitted, :t}},
         {404, {Polarex.ResourceNotFound, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
       ],
@@ -2619,6 +2947,37 @@ defmodule Polarex.Cli do
   end
 
   @doc """
+  Get Meter by External ID
+
+  Get a meter by external ID.
+
+  **Scopes**: `meters:read` `meters:write`
+  """
+  @spec meters_get_external(external_id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.Meter.t()}
+          | {:error,
+             Polarex.AmbiguousExternalMeterID.t()
+             | Polarex.HTTPValidationError.t()
+             | Polarex.ResourceNotFound.t()}
+  def meters_get_external(external_id, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [external_id: external_id],
+      call: {Polarex.Cli, :meters_get_external},
+      url: "/v1/meters/external/#{external_id}",
+      method: :get,
+      response: [
+        {200, {Polarex.Meter, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {409, {Polarex.AmbiguousExternalMeterID, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
   List Meters
 
   List meters.
@@ -2628,6 +2987,9 @@ defmodule Polarex.Cli do
   ## Options
 
     * `organization_id`: Filter by organization ID.
+    * `external_id`: Filter by meter external ID.
+    * `catalog_id`: Filter by catalog ID.
+    * `catalog_status`: Filter by catalog status.
     * `query`: Filter by name.
     * `is_archived`: Filter on archived meters.
     * `page`: Page number, defaults to 1.
@@ -2643,6 +3005,9 @@ defmodule Polarex.Cli do
 
     query =
       Keyword.take(opts, [
+        :catalog_id,
+        :catalog_status,
+        :external_id,
         :is_archived,
         :limit,
         :metadata,
@@ -2765,6 +3130,7 @@ defmodule Polarex.Cli do
     * `interval`: Interval between two timestamps.
     * `organization_id`: Filter by organization ID.
     * `product_id`: Filter by product ID.
+    * `external_product_id`: Filter by product external ID.
     * `billing_type`: Filter by billing type. `recurring` will filter data corresponding to subscriptions creations or renewals. `one_time` will filter data corresponding to one-time purchases.
     * `customer_id`: Filter by customer ID.
     * `metrics`: List of metric slugs to focus on. When provided, only the queries needed for these metrics will be executed, improving performance. If not provided, all metrics are returned.
@@ -2780,6 +3146,7 @@ defmodule Polarex.Cli do
         :billing_type,
         :customer_id,
         :end_date,
+        :external_product_id,
         :interval,
         :metrics,
         :organization_id,
@@ -2816,6 +3183,121 @@ defmodule Polarex.Cli do
       url: "/v1/metrics/limits",
       method: :get,
       response: [{200, {Polarex.MetricsLimits, :t}}],
+      opts: opts
+    })
+  end
+
+  @doc """
+  Create Order
+
+  Create a draft order for an off-session charge against a saved payment
+  method. The order is created with `status=draft` and no invoice number;
+  call `POST /v1/orders/{id}/finalize` to attempt the charge.
+
+  Reference the customer by `customer_id` or `external_customer_id`, and the
+  product by `product_id` or `external_product_id`.
+
+  The organization must have the `off_session_charges_enabled` feature flag.
+
+  **Scopes**: `orders:write`
+
+  ## Request Body
+
+  **Content Types**: `application/json`
+  """
+  @spec orders_create(
+          body ::
+            Polarex.OrderCreate.t()
+            | Polarex.OrderCreateExternal.t()
+            | Polarex.OrderCreateExternalCustomer.t()
+            | Polarex.OrderCreateExternalProduct.t(),
+          opts :: keyword
+        ) ::
+          {:ok, Polarex.Order.t()}
+          | {:error, Polarex.HTTPValidationError.t() | Polarex.OffSessionChargesNotEnabled.t()}
+  def orders_create(body, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [body: body],
+      call: {Polarex.Cli, :orders_create},
+      url: "/v1/orders/",
+      body: body,
+      method: :post,
+      request: [
+        {"application/json",
+         {:union,
+          [
+            {Polarex.OrderCreate, :t},
+            {Polarex.OrderCreateExternal, :t},
+            {Polarex.OrderCreateExternalCustomer, :t},
+            {Polarex.OrderCreateExternalProduct, :t}
+          ]}}
+      ],
+      response: [
+        {201, {Polarex.Order, :t}},
+        {403, {Polarex.OffSessionChargesNotEnabled, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
+  Finalize Order
+
+  Finalize a draft order and synchronously attempt an off-session charge.
+
+  On success, the order transitions to `paid` and benefit grants fire
+  before the response returns. On failure (decline, missing payment method,
+  SCA challenge), the order stays in `draft` and a 4xx error is returned.
+
+  If the charge requires customer authentication (`PaymentActionRequired`),
+  send the customer to `https://polar.sh/<org-slug>/portal/orders/<order-id>/pay`
+  (`https://sandbox.polar.sh/...` in the sandbox) to authenticate and pay it in
+  the customer portal.
+
+  The request fails with 412 if the order is not in `draft` status.
+
+  **Scopes**: `orders:write`
+
+  ## Request Body
+
+  **Content Types**: `application/json`
+  """
+  @spec orders_finalize(id :: String.t(), body :: Polarex.OrderFinalize.t(), opts :: keyword) ::
+          {:ok, Polarex.Order.t()}
+          | {:error,
+             Polarex.HTTPValidationError.t()
+             | Polarex.OffSessionChargesNotEnabled.t()
+             | Polarex.OrderNotDraft.t()
+             | Polarex.OrganizationNotReadyForPayments.t()
+             | Polarex.PaymentActionRequired.t()
+             | Polarex.PaymentFailed.t()
+             | Polarex.ResourceNotFound.t()}
+  def orders_finalize(id, body, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [id: id, body: body],
+      call: {Polarex.Cli, :orders_finalize},
+      url: "/v1/orders/#{id}/finalize",
+      body: body,
+      method: :post,
+      request: [{"application/json", {Polarex.OrderFinalize, :t}}],
+      response: [
+        {200, {Polarex.Order, :t}},
+        {402, {:union, [{Polarex.PaymentActionRequired, :t}, {Polarex.PaymentFailed, :t}]}},
+        {403,
+         {:union,
+          [
+            {Polarex.OffSessionChargesNotEnabled, :t},
+            {Polarex.OrganizationNotReadyForPayments, :t}
+          ]}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {412, {Polarex.OrderNotDraft, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
       opts: opts
     })
   end
@@ -2916,6 +3398,7 @@ defmodule Polarex.Cli do
 
     * `organization_id`: Filter by organization ID.
     * `product_id`: Filter by product ID.
+    * `external_product_id`: Filter by product external ID.
     * `product_billing_type`: Filter by product billing type. `recurring` will filter data corresponding to subscriptions creations or renewals. `one_time` will filter data corresponding to one-time purchases.
     * `discount_id`: Filter by discount ID.
     * `customer_id`: Filter by customer ID.
@@ -2923,6 +3406,7 @@ defmodule Polarex.Cli do
     * `checkout_id`: Filter by checkout ID.
     * `subscription_id`: Filter by subscription ID.
     * `status`: Filter by order status.
+    * `query`: Filter by customer name, email or external ID, invoice number, or an order, customer, subscription or checkout ID.
     * `created_after`: Only include orders created after this date
     * `created_before`: Only include orders created before this date
     * `page`: Page number, defaults to 1.
@@ -2944,12 +3428,14 @@ defmodule Polarex.Cli do
         :customer_id,
         :discount_id,
         :external_customer_id,
+        :external_product_id,
         :limit,
         :metadata,
         :organization_id,
         :page,
         :product_billing_type,
         :product_id,
+        :query,
         :sorting,
         :status,
         :subscription_id
@@ -3028,6 +3514,206 @@ defmodule Polarex.Cli do
   end
 
   @doc """
+  Create Organization Domain
+
+  Add a domain to an organization, pending verification.
+
+  Add a DNS TXT record with the returned `verification_record_name` and
+  `verification_record_value`, then verify the domain.
+
+  **Scopes**: `organizations:write`
+
+  ## Request Body
+
+  **Content Types**: `application/json`
+  """
+  @spec organization_domains_create(
+          id :: String.t(),
+          body :: Polarex.OrganizationDomainCreate.t(),
+          opts :: keyword
+        ) ::
+          {:ok, Polarex.OrganizationDomain.t()}
+          | {:error,
+             Polarex.HTTPValidationError.t()
+             | Polarex.NotPermitted.t()
+             | Polarex.OrganizationDomainAlreadyExists.t()
+             | Polarex.ResourceNotFound.t()}
+  def organization_domains_create(id, body, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [id: id, body: body],
+      call: {Polarex.Cli, :organization_domains_create},
+      url: "/v1/organizations/#{id}/domains/",
+      body: body,
+      method: :post,
+      request: [{"application/json", {Polarex.OrganizationDomainCreate, :t}}],
+      response: [
+        {201, {Polarex.OrganizationDomain, :t}},
+        {403, {Polarex.NotPermitted, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {409, {Polarex.OrganizationDomainAlreadyExists, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
+  Delete Organization Domain
+
+  Remove a domain from an organization.
+
+  Apple Pay and Google Pay stop on its hosts. The domain stays in the embed
+  hosts.
+
+  **Scopes**: `organizations:write`
+  """
+  @spec organization_domains_delete(domain_id :: String.t(), id :: String.t(), opts :: keyword) ::
+          :ok
+          | {:error,
+             Polarex.HTTPValidationError.t()
+             | Polarex.NotPermitted.t()
+             | Polarex.OrganizationDomainRequiredBySSO.t()
+             | Polarex.ResourceNotFound.t()}
+  def organization_domains_delete(domain_id, id, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [domain_id: domain_id, id: id],
+      call: {Polarex.Cli, :organization_domains_delete},
+      url: "/v1/organizations/#{id}/domains/#{domain_id}",
+      method: :delete,
+      response: [
+        {204, :null},
+        {403, {Polarex.NotPermitted, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {409, {Polarex.OrganizationDomainRequiredBySSO, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
+  List Organization Domains
+
+  List the domains of an organization, verified or pending.
+
+  **Scopes**: `organizations:read` `organizations:write`
+
+  ## Options
+
+    * `page`: Page number, defaults to 1.
+    * `limit`: Size of a page, defaults to 10. Maximum is 100.
+
+  """
+  @spec organization_domains_list(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.ListResourceOrganizationDomain.t()}
+          | {:error,
+             Polarex.HTTPValidationError.t()
+             | Polarex.NotPermitted.t()
+             | Polarex.ResourceNotFound.t()}
+  def organization_domains_list(id, opts \\ []) do
+    client = opts[:client] || @default_client
+    query = Keyword.take(opts, [:limit, :page])
+
+    client.request(%{
+      args: [id: id],
+      call: {Polarex.Cli, :organization_domains_list},
+      url: "/v1/organizations/#{id}/domains/",
+      method: :get,
+      query: query,
+      response: [
+        {200, {Polarex.ListResourceOrganizationDomain, :t}},
+        {403, {Polarex.NotPermitted, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
+  Verify Organization Domain
+
+  Verify a domain by looking up its DNS TXT record.
+
+  Adds the domain and its subdomains to the embed hosts. Once the organization
+  can take payments, Apple Pay and Google Pay work on them. DNS changes can
+  take a few minutes to propagate: retry on a 400. Verifying a verified domain
+  returns it unchanged.
+
+  **Scopes**: `organizations:write`
+  """
+  @spec organization_domains_verify(domain_id :: String.t(), id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.OrganizationDomain.t()}
+          | {:error,
+             Polarex.HTTPValidationError.t()
+             | Polarex.NotPermitted.t()
+             | Polarex.OrganizationDomainVerificationFailed.t()
+             | Polarex.OrganizationDomainVerifiedElsewhere.t()
+             | Polarex.ResourceNotFound.t()}
+  def organization_domains_verify(domain_id, id, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [domain_id: domain_id, id: id],
+      call: {Polarex.Cli, :organization_domains_verify},
+      url: "/v1/organizations/#{id}/domains/#{domain_id}/verify",
+      method: :post,
+      response: [
+        {200, {Polarex.OrganizationDomain, :t}},
+        {400, {Polarex.OrganizationDomainVerificationFailed, :t}},
+        {403, {Polarex.NotPermitted, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {409, {Polarex.OrganizationDomainVerifiedElsewhere, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
+  Add Organization Embed Hosts
+
+  Allow hosts to embed an organization's checkout.
+
+  Hosts already on the list are left as they are.
+
+  **Scopes**: `organizations:write`
+
+  ## Request Body
+
+  **Content Types**: `application/json`
+  """
+  @spec organizations_add_embed_hosts(
+          id :: String.t(),
+          body :: Polarex.OrganizationEmbedHostsAdd.t(),
+          opts :: keyword
+        ) ::
+          {:ok, Polarex.OrganizationEmbedHosts.t()}
+          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
+  def organizations_add_embed_hosts(id, body, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [id: id, body: body],
+      call: {Polarex.Cli, :organizations_add_embed_hosts},
+      url: "/v1/organizations/#{id}/embed-hosts",
+      body: body,
+      method: :post,
+      request: [{"application/json", {Polarex.OrganizationEmbedHostsAdd, :t}}],
+      response: [
+        {200, {Polarex.OrganizationEmbedHosts, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
   Get Organization
 
   Get an organization by ID.
@@ -3083,6 +3769,69 @@ defmodule Polarex.Cli do
       query: query,
       response: [
         {200, {Polarex.ListResourceOrganization, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
+  List Organization Embed Hosts
+
+  List the hosts allowed to embed an organization's checkout.
+
+  **Scopes**: `organizations:read` `organizations:write`
+  """
+  @spec organizations_list_embed_hosts(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.OrganizationEmbedHosts.t()}
+          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
+  def organizations_list_embed_hosts(id, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [id: id],
+      call: {Polarex.Cli, :organizations_list_embed_hosts},
+      url: "/v1/organizations/#{id}/embed-hosts",
+      method: :get,
+      response: [
+        {200, {Polarex.OrganizationEmbedHosts, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
+  Remove Organization Embed Host
+
+  Stop a host from embedding an organization's checkout.
+
+  Embeds on that host stop working at once.
+
+  **Scopes**: `organizations:write`
+
+  ## Options
+
+    * `host`: The host to remove, as written on the list.
+
+  """
+  @spec organizations_remove_embed_host(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.OrganizationEmbedHosts.t()}
+          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
+  def organizations_remove_embed_host(id, opts \\ []) do
+    client = opts[:client] || @default_client
+    query = Keyword.take(opts, [:host])
+
+    client.request(%{
+      args: [id: id],
+      call: {Polarex.Cli, :organizations_remove_embed_host},
+      url: "/v1/organizations/#{id}/embed-hosts",
+      method: :delete,
+      query: query,
+      response: [
+        {200, {Polarex.OrganizationEmbedHosts, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
       ],
       opts: opts
@@ -3186,7 +3935,9 @@ defmodule Polarex.Cli do
   @spec products_create(
           body :: Polarex.ProductCreateOneTime.t() | Polarex.ProductCreateRecurring.t(),
           opts :: keyword
-        ) :: {:ok, Polarex.Product.t()} | {:error, Polarex.HTTPValidationError.t()}
+        ) ::
+          {:ok, Polarex.Product.t()}
+          | {:error, Polarex.HTTPValidationError.t() | Polarex.NotPermitted.t()}
   def products_create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
@@ -3200,7 +3951,11 @@ defmodule Polarex.Cli do
         {"application/json",
          {:union, [{Polarex.ProductCreateOneTime, :t}, {Polarex.ProductCreateRecurring, :t}]}}
       ],
-      response: [{201, {Polarex.Product, :t}}, {422, {Polarex.HTTPValidationError, :t}}],
+      response: [
+        {201, {Polarex.Product, :t}},
+        {403, {Polarex.NotPermitted, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
       opts: opts
     })
   end
@@ -3278,12 +4033,16 @@ defmodule Polarex.Cli do
   ## Options
 
     * `id`: Filter by product ID.
+    * `external_id`: Filter by product external ID.
     * `organization_id`: Filter by organization ID.
+    * `catalog_id`: Filter by catalog ID.
+    * `catalog_status`: Filter by catalog status.
     * `query`: Filter by product name.
     * `is_archived`: Filter on archived products.
     * `is_recurring`: Filter on recurring products. If `true`, only subscriptions tiers are returned. If `false`, only one-time purchase products are returned. 
     * `benefit_id`: Filter products granting specific benefit.
     * `visibility`: Filter by visibility.
+    * `meter_id`: Filter products with a metered price on one of these meters.
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
@@ -3298,11 +4057,15 @@ defmodule Polarex.Cli do
     query =
       Keyword.take(opts, [
         :benefit_id,
+        :catalog_id,
+        :catalog_status,
+        :external_id,
         :id,
         :is_archived,
         :is_recurring,
         :limit,
         :metadata,
+        :meter_id,
         :organization_id,
         :page,
         :query,
@@ -3494,6 +4257,66 @@ defmodule Polarex.Cli do
   end
 
   @doc """
+  Create Subscription
+
+  Create a subscription programmatically.
+
+  Supports free products and paid products with a trial that does not require
+  upfront payment setup. Paid subscriptions start with the product's configured
+  trial period. For other paid products, use the checkout flow.
+
+  Reference the customer by Polar ID or external ID. Reference the product by
+  Polar ID, or by external ID together with an external customer ID.
+
+  No initial order will be created and no confirmation email will be sent.
+
+  **Scopes**: `subscriptions:write`
+
+  ## Request Body
+
+  **Content Types**: `application/json`
+  """
+  @spec subscriptions_create(
+          body ::
+            Polarex.SubscriptionCreateCustomer.t()
+            | Polarex.SubscriptionCreateExternal.t()
+            | Polarex.SubscriptionCreateExternalCustomer.t(),
+          opts :: keyword
+        ) ::
+          {:ok, Polarex.Subscription.t()}
+          | {:error,
+             Polarex.AlreadyActiveSubscription.t()
+             | Polarex.HTTPValidationError.t()
+             | Polarex.TrialAlreadyRedeemed.t()}
+  def subscriptions_create(body, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [body: body],
+      call: {Polarex.Cli, :subscriptions_create},
+      url: "/v1/subscriptions/",
+      body: body,
+      method: :post,
+      request: [
+        {"application/json",
+         {:union,
+          [
+            {Polarex.SubscriptionCreateCustomer, :t},
+            {Polarex.SubscriptionCreateExternal, :t},
+            {Polarex.SubscriptionCreateExternalCustomer, :t}
+          ]}}
+      ],
+      response: [
+        {201, {Polarex.Subscription, :t}},
+        {409,
+         {:union, [{Polarex.AlreadyActiveSubscription, :t}, {Polarex.TrialAlreadyRedeemed, :t}]}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
   Get Subscription
 
   Get a subscription by ID.
@@ -3531,6 +4354,7 @@ defmodule Polarex.Cli do
 
     * `organization_id`: Filter by organization ID.
     * `product_id`: Filter by product ID.
+    * `external_product_id`: Filter by product external ID.
     * `customer_id`: Filter by customer ID.
     * `external_customer_id`: Filter by customer external ID.
     * `discount_id`: Filter by discount ID.
@@ -3542,6 +4366,7 @@ defmodule Polarex.Cli do
     * `canceled_at_before`: Filter by cancellation date (before or equal to).
     * `started_after`: Only include subscriptions started after this date.
     * `started_before`: Only include subscriptions started before this date.
+    * `query`: Filter by customer name, email or external ID, or a subscription or customer ID.
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
@@ -3563,11 +4388,13 @@ defmodule Polarex.Cli do
         :customer_id,
         :discount_id,
         :external_customer_id,
+        :external_product_id,
         :limit,
         :metadata,
         :organization_id,
         :page,
         :product_id,
+        :query,
         :sorting,
         :started_after,
         :started_before,
@@ -3849,6 +4676,7 @@ defmodule Polarex.Cli do
   ## Options
 
     * `organization_id`: Filter by organization ID.
+    * `format`: Filter by webhook payload format.
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
 
@@ -3858,7 +4686,7 @@ defmodule Polarex.Cli do
           | {:error, Polarex.HTTPValidationError.t()}
   def webhooks_list_webhook_endpoints(opts \\ []) do
     client = opts[:client] || @default_client
-    query = Keyword.take(opts, [:limit, :organization_id, :page])
+    query = Keyword.take(opts, [:format, :limit, :organization_id, :page])
 
     client.request(%{
       args: [],

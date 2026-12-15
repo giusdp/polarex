@@ -3,15 +3,20 @@ defmodule Polarex.BenefitMeterCreditSubscriberProperties do
   Provides struct and type for a BenefitMeterCreditSubscriberProperties
   """
 
-  @type t :: %__MODULE__{meter_id: String.t(), rollover: boolean, units: integer}
+  @type t :: %__MODULE__{
+          meter_id: String.t(),
+          prorate: boolean | nil,
+          rollover: boolean,
+          units: integer
+        }
 
-  defstruct [:meter_id, :rollover, :units]
+  defstruct [:meter_id, :prorate, :rollover, :units]
 
   @doc false
   @spec __fields__(atom) :: keyword
   def __fields__(type \\ :t)
 
   def __fields__(:t) do
-    [meter_id: {:string, "uuid4"}, rollover: :boolean, units: :integer]
+    [meter_id: {:string, "uuid4"}, prorate: :boolean, rollover: :boolean, units: :integer]
   end
 end

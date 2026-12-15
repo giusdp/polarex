@@ -6,6 +6,37 @@ defmodule Polarex.Orders do
   @default_client Polarex.Support.Client
 
   @doc """
+  Create Order
+
+  Prepare a draft order for the first paid period of an ended trial.
+
+  ## Request Body
+
+  **Content Types**: `application/json`
+  """
+  @spec customer_portal_orders_create(body :: Polarex.CustomerOrderCreate.t(), opts :: keyword) ::
+          {:ok, Polarex.CustomerOrder.t()}
+          | {:error, Polarex.HTTPValidationError.t() | Polarex.PaymentNotReady.t()}
+  def customer_portal_orders_create(body, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [body: body],
+      call: {Polarex.Orders, :customer_portal_orders_create},
+      url: "/v1/customer-portal/orders/",
+      body: body,
+      method: :post,
+      request: [{"application/json", {Polarex.CustomerOrderCreate, :t}}],
+      response: [
+        {201, {Polarex.CustomerOrder, :t}},
+        {403, {Polarex.PaymentNotReady, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
   Generate Order Invoice
 
   Trigger generation of an order's invoice.
@@ -95,6 +126,7 @@ defmodule Polarex.Orders do
     * `product_billing_type`: Filter by product billing type. `recurring` will filter data corresponding to subscriptions creations or renewals. `one_time` will filter data corresponding to one-time purchases.
     * `subscription_id`: Filter by subscription ID.
     * `query`: Search by product or organization name.
+    * `status`: Filter by order status.
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
@@ -113,6 +145,7 @@ defmodule Polarex.Orders do
         :product_id,
         :query,
         :sorting,
+        :status,
         :subscription_id
       ])
 
@@ -125,6 +158,67 @@ defmodule Polarex.Orders do
       response: [
         {200, {Polarex.ListResourceCustomerOrder, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
+  Pay Order
+
+  Submit payment for an order for asynchronous settlement.
+
+  ## Request Body
+
+  **Content Types**: `application/json`
+  """
+  @spec customer_portal_orders_pay(
+          id :: String.t(),
+          body ::
+            Polarex.CustomerOrderPayConfirmationToken.t()
+            | Polarex.CustomerOrderPayPaymentMethod.t()
+            | Polarex.CustomerOrderPaySharedPaymentToken.t()
+            | Polarex.CustomerOrderPayWithoutCredentials.t(),
+          opts :: keyword
+        ) ::
+          {:ok, Polarex.CustomerOrder.t()}
+          | {:error,
+             Polarex.HTTPValidationError.t()
+             | Polarex.ManualRetryLimitExceeded.t()
+             | Polarex.OrderNotEligibleForRetry.t()
+             | Polarex.PaymentAlreadyInProgress.t()
+             | Polarex.PaymentError.t()
+             | Polarex.PaymentNotReady.t()
+             | Polarex.ResourceNotFound.t()}
+  def customer_portal_orders_pay(id, body, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [id: id, body: body],
+      call: {Polarex.Orders, :customer_portal_orders_pay},
+      url: "/v1/customer-portal/orders/#{id}/pay",
+      body: body,
+      method: :patch,
+      request: [
+        {"application/json",
+         {:union,
+          [
+            {Polarex.CustomerOrderPayConfirmationToken, :t},
+            {Polarex.CustomerOrderPayPaymentMethod, :t},
+            {Polarex.CustomerOrderPaySharedPaymentToken, :t},
+            {Polarex.CustomerOrderPayWithoutCredentials, :t}
+          ]}}
+      ],
+      response: [
+        {202, {Polarex.CustomerOrder, :t}},
+        {402, {Polarex.PaymentError, :t}},
+        {403, {Polarex.PaymentNotReady, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {409,
+         {:union,
+          [{Polarex.OrderNotEligibleForRetry, :t}, {Polarex.PaymentAlreadyInProgress, :t}]}},
+        {422, {Polarex.HTTPValidationError, :t}},
+        {429, {Polarex.ManualRetryLimitExceeded, :t}}
       ],
       opts: opts
     })
@@ -198,6 +292,9 @@ defmodule Polarex.Orders do
   method. The order is created with `status=draft` and no invoice number;
   call `POST /v1/orders/{id}/finalize` to attempt the charge.
 
+  Reference the customer by `customer_id` or `external_customer_id`, and the
+  product by `product_id` or `external_product_id`.
+
   The organization must have the `off_session_charges_enabled` feature flag.
 
   **Scopes**: `orders:write`
@@ -206,8 +303,16 @@ defmodule Polarex.Orders do
 
   **Content Types**: `application/json`
   """
-  @spec orders_create(body :: Polarex.OrderCreate.t(), opts :: keyword) ::
-          {:ok, Polarex.Order.t()} | {:error, Polarex.HTTPValidationError.t()}
+  @spec orders_create(
+          body ::
+            Polarex.OrderCreate.t()
+            | Polarex.OrderCreateExternal.t()
+            | Polarex.OrderCreateExternalCustomer.t()
+            | Polarex.OrderCreateExternalProduct.t(),
+          opts :: keyword
+        ) ::
+          {:ok, Polarex.Order.t()}
+          | {:error, Polarex.HTTPValidationError.t() | Polarex.OffSessionChargesNotEnabled.t()}
   def orders_create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
@@ -217,8 +322,21 @@ defmodule Polarex.Orders do
       url: "/v1/orders/",
       body: body,
       method: :post,
-      request: [{"application/json", {Polarex.OrderCreate, :t}}],
-      response: [{201, {Polarex.Order, :t}}, {422, {Polarex.HTTPValidationError, :t}}],
+      request: [
+        {"application/json",
+         {:union,
+          [
+            {Polarex.OrderCreate, :t},
+            {Polarex.OrderCreateExternal, :t},
+            {Polarex.OrderCreateExternalCustomer, :t},
+            {Polarex.OrderCreateExternalProduct, :t}
+          ]}}
+      ],
+      response: [
+        {201, {Polarex.Order, :t}},
+        {403, {Polarex.OffSessionChargesNotEnabled, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
       opts: opts
     })
   end
@@ -234,6 +352,7 @@ defmodule Polarex.Orders do
 
     * `organization_id`: Filter by organization ID.
     * `product_id`: Filter by product ID.
+    * `external_product_id`: Filter by product external ID.
     * `status`: Filter by order status.
     * `created_after`: Only include orders created after this date. Must include a UTC offset.
     * `created_before`: Only include orders created before this date. Must include a UTC offset.
@@ -251,6 +370,7 @@ defmodule Polarex.Orders do
         :columns,
         :created_after,
         :created_before,
+        :external_product_id,
         :organization_id,
         :product_id,
         :status,
@@ -423,6 +543,7 @@ defmodule Polarex.Orders do
 
     * `organization_id`: Filter by organization ID.
     * `product_id`: Filter by product ID.
+    * `external_product_id`: Filter by product external ID.
     * `product_billing_type`: Filter by product billing type. `recurring` will filter data corresponding to subscriptions creations or renewals. `one_time` will filter data corresponding to one-time purchases.
     * `discount_id`: Filter by discount ID.
     * `customer_id`: Filter by customer ID.
@@ -430,6 +551,7 @@ defmodule Polarex.Orders do
     * `checkout_id`: Filter by checkout ID.
     * `subscription_id`: Filter by subscription ID.
     * `status`: Filter by order status.
+    * `query`: Filter by customer name, email or external ID, invoice number, or an order, customer, subscription or checkout ID.
     * `created_after`: Only include orders created after this date
     * `created_before`: Only include orders created before this date
     * `page`: Page number, defaults to 1.
@@ -451,12 +573,14 @@ defmodule Polarex.Orders do
         :customer_id,
         :discount_id,
         :external_customer_id,
+        :external_product_id,
         :limit,
         :metadata,
         :organization_id,
         :page,
         :product_billing_type,
         :product_id,
+        :query,
         :sorting,
         :status,
         :subscription_id

@@ -16,13 +16,8 @@ defmodule Polarex.CheckoutLinks do
 
   **Content Types**: `application/json`
   """
-  @spec checkout_links_create(
-          body ::
-            Polarex.CheckoutLinkCreateProduct.t()
-            | Polarex.CheckoutLinkCreateProductPrice.t()
-            | Polarex.CheckoutLinkCreateProducts.t(),
-          opts :: keyword
-        ) :: {:ok, Polarex.CheckoutLink.t()} | {:error, Polarex.HTTPValidationError.t()}
+  @spec checkout_links_create(body :: Polarex.CheckoutLinkCreateProducts.t(), opts :: keyword) ::
+          {:ok, Polarex.CheckoutLink.t()} | {:error, Polarex.HTTPValidationError.t()}
   def checkout_links_create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
@@ -32,15 +27,7 @@ defmodule Polarex.CheckoutLinks do
       url: "/v1/checkout-links/",
       body: body,
       method: :post,
-      request: [
-        {"application/json",
-         {:union,
-          [
-            {Polarex.CheckoutLinkCreateProduct, :t},
-            {Polarex.CheckoutLinkCreateProductPrice, :t},
-            {Polarex.CheckoutLinkCreateProducts, :t}
-          ]}}
-      ],
+      request: [{"application/json", {Polarex.CheckoutLinkCreateProducts, :t}}],
       response: [{201, {Polarex.CheckoutLink, :t}}, {422, {Polarex.HTTPValidationError, :t}}],
       opts: opts
     })

@@ -18,9 +18,9 @@ defmodule Polarex.CustomerPortalCustomerUpdate do
 
   def __fields__(:t) do
     [
-      billing_address: {:union, [{Polarex.AddressInput, :t}, :null]},
-      billing_name: {:union, [:string, :null]},
-      default_payment_method_id: {:union, [{:string, "uuid4"}, :null]},
+      billing_address: {Polarex.AddressInput, :t},
+      billing_name: :string,
+      default_payment_method_id: {:string, "uuid4"},
       tax_id: {:union, [:string, :null]}
     ]
   end

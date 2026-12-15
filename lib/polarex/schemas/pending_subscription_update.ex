@@ -6,6 +6,8 @@ defmodule Polarex.PendingSubscriptionUpdate do
   @type t :: %__MODULE__{
           applies_at: DateTime.t(),
           created_at: DateTime.t(),
+          discount_id: String.t() | nil,
+          discount_unset: boolean,
           id: String.t(),
           modified_at: DateTime.t() | nil,
           product_id: String.t() | nil,
@@ -13,7 +15,17 @@ defmodule Polarex.PendingSubscriptionUpdate do
           units: integer | nil
         }
 
-  defstruct [:applies_at, :created_at, :id, :modified_at, :product_id, :seats, :units]
+  defstruct [
+    :applies_at,
+    :created_at,
+    :discount_id,
+    :discount_unset,
+    :id,
+    :modified_at,
+    :product_id,
+    :seats,
+    :units
+  ]
 
   @doc false
   @spec __fields__(atom) :: keyword
@@ -23,6 +35,8 @@ defmodule Polarex.PendingSubscriptionUpdate do
     [
       applies_at: {:string, "date-time"},
       created_at: {:string, "date-time"},
+      discount_id: {:union, [{:string, "uuid4"}, :null]},
+      discount_unset: :boolean,
       id: {:string, "uuid4"},
       modified_at: {:union, [{:string, "date-time"}, :null]},
       product_id: {:union, [{:string, "uuid4"}, :null]},

@@ -15,6 +15,7 @@ defmodule Polarex.CheckoutLinkUpdate do
           success_url: String.t() | nil,
           trial_interval: String.t() | nil,
           trial_interval_count: integer | nil,
+          trial_payment_setup_required: boolean | nil,
           units: integer | nil
         }
 
@@ -30,6 +31,7 @@ defmodule Polarex.CheckoutLinkUpdate do
     :success_url,
     :trial_interval,
     :trial_interval_count,
+    :trial_payment_setup_required,
     :units
   ]
 
@@ -39,17 +41,18 @@ defmodule Polarex.CheckoutLinkUpdate do
 
   def __fields__(:t) do
     [
-      allow_discount_codes: {:union, [:boolean, :null]},
+      allow_discount_codes: :boolean,
       discount_id: {:union, [{:string, "uuid4"}, :null]},
       label: {:union, [:string, :null]},
       metadata: :map,
-      products: {:union, [[string: "uuid4"], :null]},
-      require_billing_address: {:union, [:boolean, :null]},
+      products: [string: "uuid4"],
+      require_billing_address: :boolean,
       return_url: {:union, [{:string, "uri"}, :null]},
       seats: {:union, [:integer, :null]},
       success_url: {:union, [{:string, "uri"}, :null]},
       trial_interval: {:union, [{:enum, ["day", "week", "month", "year"]}, :null]},
       trial_interval_count: {:union, [:integer, :null]},
+      trial_payment_setup_required: {:union, [:boolean, :null]},
       units: {:union, [:integer, :null]}
     ]
   end

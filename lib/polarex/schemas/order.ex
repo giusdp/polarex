@@ -43,6 +43,8 @@ defmodule Polarex.Order do
           subscription_id: String.t() | nil,
           subtotal_amount: integer,
           tax_amount: integer,
+          tax_behavior: String.t() | nil,
+          tax_id: [any] | nil,
           total_amount: integer,
           units: integer | nil
         }
@@ -87,6 +89,8 @@ defmodule Polarex.Order do
     :subscription_id,
     :subtotal_amount,
     :tax_amount,
+    :tax_behavior,
+    :tax_id,
     :total_amount,
     :units
   ]
@@ -144,6 +148,8 @@ defmodule Polarex.Order do
       subscription_id: {:union, [{:string, "uuid4"}, :null]},
       subtotal_amount: :integer,
       tax_amount: :integer,
+      tax_behavior: {:union, [{:enum, ["inclusive", "exclusive"]}, :null]},
+      tax_id: {:union, [[:unknown], :null]},
       total_amount: :integer,
       units: {:union, [:integer, :null]}
     ]

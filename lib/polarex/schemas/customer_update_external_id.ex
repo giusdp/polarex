@@ -20,8 +20,8 @@ defmodule Polarex.CustomerUpdateExternalID do
 
   def __fields__(:t) do
     [
-      billing_address: {:union, [{Polarex.AddressInput, :t}, :null]},
-      email: {:union, [{:string, "email"}, :null]},
+      billing_address: {Polarex.AddressInput, :t},
+      email: {:string, "email"},
       locale: {:union, [:string, :null]},
       metadata: :map,
       name: {:union, [:string, :null]},

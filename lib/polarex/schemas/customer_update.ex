@@ -22,14 +22,14 @@ defmodule Polarex.CustomerUpdate do
 
   def __fields__(:t) do
     [
-      billing_address: {:union, [{Polarex.AddressInput, :t}, :null]},
-      email: {:union, [{:string, "email"}, :null]},
-      external_id: {:union, [:string, :null]},
+      billing_address: {Polarex.AddressInput, :t},
+      email: {:string, "email"},
+      external_id: :string,
       locale: {:union, [:string, :null]},
       metadata: :map,
       name: {:union, [:string, :null]},
       tax_id: {:union, [:string, :null]},
-      type: {:union, [{:enum, ["individual", "team"]}, :null]}
+      type: {:enum, ["individual", "team"]}
     ]
   end
 end

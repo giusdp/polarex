@@ -26,7 +26,10 @@ defmodule Polarex.CustomerSessions do
           opts :: keyword
         ) ::
           {:ok, Polarex.CustomerSession.t()}
-          | {:error, Polarex.AmbiguousExternalCustomerID.t() | Polarex.HTTPValidationError.t()}
+          | {:error,
+             Polarex.AmbiguousExternalCustomerID.t()
+             | Polarex.HTTPValidationError.t()
+             | Polarex.HostedPortalUnavailable.t()}
   def customer_sessions_create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
@@ -46,6 +49,7 @@ defmodule Polarex.CustomerSessions do
       ],
       response: [
         {201, {Polarex.CustomerSession, :t}},
+        {403, {Polarex.HostedPortalUnavailable, :t}},
         {409, {Polarex.AmbiguousExternalCustomerID, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
       ],

@@ -5,12 +5,13 @@ defmodule Polarex.ProductPriceSeatBasedCreate do
 
   @type t :: %__MODULE__{
           amount_type: String.t(),
+          minimum_units: integer | nil,
           price_currency: String.t() | nil,
-          seat_tiers: Polarex.ProductPriceSeatTiersInput.t(),
-          tax_behavior: String.t() | nil
+          tax_behavior: String.t() | nil,
+          tiers: Polarex.TiersInput.t()
         }
 
-  defstruct [:amount_type, :price_currency, :seat_tiers, :tax_behavior]
+  defstruct [:amount_type, :minimum_units, :price_currency, :tax_behavior, :tiers]
 
   @doc false
   @spec __fields__(atom) :: keyword
@@ -19,6 +20,7 @@ defmodule Polarex.ProductPriceSeatBasedCreate do
   def __fields__(:t) do
     [
       amount_type: {:const, "seat_based"},
+      minimum_units: {:union, [:integer, :null]},
       price_currency:
         {:enum,
          [
@@ -149,8 +151,8 @@ defmodule Polarex.ProductPriceSeatBasedCreate do
            "zar",
            "zmw"
          ]},
-      seat_tiers: {Polarex.ProductPriceSeatTiersInput, :t},
-      tax_behavior: {:union, [{:enum, ["location", "inclusive", "exclusive"]}, :null]}
+      tax_behavior: {:union, [{:enum, ["location", "inclusive", "exclusive"]}, :null]},
+      tiers: {Polarex.TiersInput, :t}
     ]
   end
 end

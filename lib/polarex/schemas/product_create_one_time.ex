@@ -6,6 +6,7 @@ defmodule Polarex.ProductCreateOneTime do
   @type t :: %__MODULE__{
           attached_custom_fields: [Polarex.AttachedCustomFieldCreate.t()] | nil,
           description: String.t() | nil,
+          external_id: String.t() | nil,
           medias: [String.t()] | nil,
           metadata: map | nil,
           name: String.t(),
@@ -26,6 +27,7 @@ defmodule Polarex.ProductCreateOneTime do
   defstruct [
     :attached_custom_fields,
     :description,
+    :external_id,
     :medias,
     :metadata,
     :name,
@@ -44,6 +46,7 @@ defmodule Polarex.ProductCreateOneTime do
     [
       attached_custom_fields: [{Polarex.AttachedCustomFieldCreate, :t}],
       description: {:union, [:string, :null]},
+      external_id: :string,
       medias: {:union, [[string: "uuid4"], :null]},
       metadata: :map,
       name: :string,

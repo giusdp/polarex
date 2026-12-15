@@ -5,6 +5,15 @@
 
 ---
 
+> [!IMPORTANT]
+> From 1.0.0 Polarex speaks Polar API version `2027-01`. Versions 0.9.0 to 0.13.x speak `2026-10`.
+> Upgrading to 1.0.0 moves you to the `2027-01` API: see [API versioning](#api-versioning).
+
+| Polarex     | Polar API version |
+| ----------- | ----------------- |
+| 1.x         | `2027-01`         |
+| 0.9 to 0.13 | `2026-10`         |
+
 This library uses the Elixir [OpenAPI Code Generator](https://github.com/aj-foster/open-api-generator) to turn the Polar.sh OpenAPI spec into an ergonomic client.
 
 ## Installation
@@ -102,12 +111,12 @@ to it, so responses always match the bundled structs:
 
 ```elixir
 Polarex.APIVersion.version()
-#=> "2026-10"
+#=> "2027-01"
 ```
 
-Upgrading Polarex is how you move to a newer API version. Releases that change
-the API version bump the minor version, so a `~> 0.x.y` requirement never
-moves you to a new API contract by surprise.
+Upgrading Polarex is how you move to a newer API version. Each Polar API
+version is a major version of Polarex, so a `~> 1.0` requirement never moves
+you to a new API contract.
 
 A `polar-version` header passed to a call takes precedence, e.g.
 `headers: [{"polar-version", "2026-04"}]`, but the structs will still
@@ -145,5 +154,3 @@ Please consider these when creating issues or opening pull requests:
 
 * The generated code is maintained by CI: the `Sync OpenAPI Spec` workflow runs weekly, follows Polar's Current API version, regenerates `lib/`, deletes modules for schemas and operations Polar removed, and opens a PR that auto-merges when CI passes. Don't hand-edit `lib/polarex/operations`, `lib/polarex/schemas` or `lib/polarex/api_version.ex`. To pin a specific version, run the workflow manually with a `version` input. Locally, `mix sdk.build [VERSION | --current]` does the same regeneration.
 * In the the support folder there is a [req](https://github.com/wojtekmach/req) client that does the actual HTTP requests. If you find a bug or want to improve it (e.g. adding telemetry), you can add to `Polarex.Support.Client` and open a pull request.
-
-

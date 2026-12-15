@@ -4,8 +4,10 @@ defmodule Polarex.CustomFieldNumber do
   """
 
   @type t :: %__MODULE__{
+          catalog_id: String.t() | nil,
           created_at: DateTime.t(),
           id: String.t(),
+          is_current: boolean,
           metadata: map,
           modified_at: DateTime.t() | nil,
           name: String.t(),
@@ -16,8 +18,10 @@ defmodule Polarex.CustomFieldNumber do
         }
 
   defstruct [
+    :catalog_id,
     :created_at,
     :id,
+    :is_current,
     :metadata,
     :modified_at,
     :name,
@@ -33,8 +37,10 @@ defmodule Polarex.CustomFieldNumber do
 
   def __fields__(:t) do
     [
+      catalog_id: {:union, [{:string, "uuid4"}, :null]},
       created_at: {:string, "date-time"},
       id: {:string, "uuid4"},
+      is_current: :boolean,
       metadata: :map,
       modified_at: {:union, [{:string, "date-time"}, :null]},
       name: :string,

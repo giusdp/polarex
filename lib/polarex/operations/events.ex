@@ -13,7 +13,7 @@ defmodule Polarex.Events do
   **Scopes**: `events:read` `events:write`
   """
   @spec events_get(id :: String.t(), opts :: keyword) ::
-          {:ok, map | Polarex.UserEvent.t()}
+          {:ok, map | Polarex.MeterCreditEvent.t() | Polarex.UserEvent.t()}
           | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
   def events_get(id, opts \\ []) do
     client = opts[:client] || @default_client
@@ -24,7 +24,7 @@ defmodule Polarex.Events do
       url: "/v1/events/#{id}",
       method: :get,
       response: [
-        {200, {:union, [:map, {Polarex.UserEvent, :t}]}},
+        {200, {:union, [:map, {Polarex.MeterCreditEvent, :t}, {Polarex.UserEvent, :t}]}},
         {404, {Polarex.ResourceNotFound, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
       ],
@@ -44,7 +44,8 @@ defmodule Polarex.Events do
   **Content Types**: `application/json`
   """
   @spec events_ingest(body :: Polarex.EventsIngest.t(), opts :: keyword) ::
-          {:ok, Polarex.EventsIngestResponse.t()} | {:error, Polarex.HTTPValidationError.t()}
+          {:ok, Polarex.EventsIngestResponse.t()}
+          | {:error, Polarex.HTTPValidationError.t() | Polarex.NotPermitted.t()}
   def events_ingest(body, opts \\ []) do
     client = opts[:client] || @default_client
 
@@ -57,6 +58,7 @@ defmodule Polarex.Events do
       request: [{"application/json", {Polarex.EventsIngest, :t}}],
       response: [
         {200, {Polarex.EventsIngestResponse, :t}},
+        {403, {Polarex.NotPermitted, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
       ],
       opts: opts

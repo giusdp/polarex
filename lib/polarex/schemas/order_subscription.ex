@@ -31,7 +31,7 @@ defmodule Polarex.OrderSubscription do
           recurring_interval_count: integer,
           resumes_at: DateTime.t() | nil,
           seats: integer | nil,
-          started_at: DateTime.t() | nil,
+          started_at: DateTime.t(),
           status: String.t(),
           trial_end: DateTime.t() | nil,
           trial_start: DateTime.t() | nil,
@@ -121,7 +121,7 @@ defmodule Polarex.OrderSubscription do
       recurring_interval_count: :integer,
       resumes_at: {:union, [{:string, "date-time"}, :null]},
       seats: {:union, [:integer, :null]},
-      started_at: {:union, [{:string, "date-time"}, :null]},
+      started_at: {:string, "date-time"},
       status:
         {:enum,
          [

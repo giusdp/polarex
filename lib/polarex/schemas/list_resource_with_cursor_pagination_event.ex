@@ -4,7 +4,7 @@ defmodule Polarex.ListResourceWithCursorPaginationEvent do
   """
 
   @type t :: %__MODULE__{
-          items: [map | Polarex.UserEvent.t()],
+          items: [map | Polarex.MeterCreditEvent.t() | Polarex.UserEvent.t()],
           pagination: Polarex.CursorPagination.t()
         }
 
@@ -15,6 +15,9 @@ defmodule Polarex.ListResourceWithCursorPaginationEvent do
   def __fields__(type \\ :t)
 
   def __fields__(:t) do
-    [items: [union: [:map, {Polarex.UserEvent, :t}]], pagination: {Polarex.CursorPagination, :t}]
+    [
+      items: [union: [:map, {Polarex.MeterCreditEvent, :t}, {Polarex.UserEvent, :t}]],
+      pagination: {Polarex.CursorPagination, :t}
+    ]
   end
 end

@@ -15,10 +15,13 @@ defmodule Polarex.Product do
             | Polarex.BenefitMeterCredit.t()
             | Polarex.BenefitSlackSharedChannel.t()
           ],
+          catalog_id: String.t() | nil,
           created_at: DateTime.t(),
           description: String.t() | nil,
+          external_id: String.t() | nil,
           id: String.t(),
           is_archived: boolean,
+          is_current: boolean,
           is_deletable: boolean,
           is_recurring: boolean,
           medias: [Polarex.ProductMediaFileRead.t()],
@@ -33,16 +36,20 @@ defmodule Polarex.Product do
           recurring_interval_count: integer | nil,
           trial_interval: String.t() | nil,
           trial_interval_count: integer | nil,
+          trial_payment_setup_required: boolean,
           visibility: String.t()
         }
 
   defstruct [
     :attached_custom_fields,
     :benefits,
+    :catalog_id,
     :created_at,
     :description,
+    :external_id,
     :id,
     :is_archived,
+    :is_current,
     :is_deletable,
     :is_recurring,
     :medias,
@@ -57,6 +64,7 @@ defmodule Polarex.Product do
     :recurring_interval_count,
     :trial_interval,
     :trial_interval_count,
+    :trial_payment_setup_required,
     :visibility
   ]
 
@@ -79,10 +87,13 @@ defmodule Polarex.Product do
           {Polarex.BenefitSlackSharedChannel, :t}
         ]
       ],
+      catalog_id: {:union, [{:string, "uuid4"}, :null]},
       created_at: {:string, "date-time"},
       description: {:union, [:string, :null]},
+      external_id: {:union, [:string, :null]},
       id: {:string, "uuid4"},
       is_archived: :boolean,
+      is_current: :boolean,
       is_deletable: :boolean,
       is_recurring: :boolean,
       medias: [{Polarex.ProductMediaFileRead, :t}],
@@ -97,6 +108,7 @@ defmodule Polarex.Product do
       recurring_interval_count: {:union, [:integer, :null]},
       trial_interval: {:union, [{:enum, ["day", "week", "month", "year"]}, :null]},
       trial_interval_count: {:union, [:integer, :null]},
+      trial_payment_setup_required: :boolean,
       visibility: {:enum, ["draft", "private", "public"]}
     ]
   end

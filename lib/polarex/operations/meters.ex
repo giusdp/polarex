@@ -61,6 +61,37 @@ defmodule Polarex.Meters do
   end
 
   @doc """
+  Get Meter by External ID
+
+  Get a meter by external ID.
+
+  **Scopes**: `meters:read` `meters:write`
+  """
+  @spec meters_get_external(external_id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.Meter.t()}
+          | {:error,
+             Polarex.AmbiguousExternalMeterID.t()
+             | Polarex.HTTPValidationError.t()
+             | Polarex.ResourceNotFound.t()}
+  def meters_get_external(external_id, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [external_id: external_id],
+      call: {Polarex.Meters, :meters_get_external},
+      url: "/v1/meters/external/#{external_id}",
+      method: :get,
+      response: [
+        {200, {Polarex.Meter, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {409, {Polarex.AmbiguousExternalMeterID, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
   List Meters
 
   List meters.
@@ -70,6 +101,9 @@ defmodule Polarex.Meters do
   ## Options
 
     * `organization_id`: Filter by organization ID.
+    * `external_id`: Filter by meter external ID.
+    * `catalog_id`: Filter by catalog ID.
+    * `catalog_status`: Filter by catalog status.
     * `query`: Filter by name.
     * `is_archived`: Filter on archived meters.
     * `page`: Page number, defaults to 1.
@@ -85,6 +119,9 @@ defmodule Polarex.Meters do
 
     query =
       Keyword.take(opts, [
+        :catalog_id,
+        :catalog_status,
+        :external_id,
         :is_archived,
         :limit,
         :metadata,

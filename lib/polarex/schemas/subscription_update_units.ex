@@ -14,7 +14,7 @@ defmodule Polarex.SubscriptionUpdateUnits do
   def __fields__(:t) do
     [
       proration_behavior:
-        {:union, [{:enum, ["invoice", "prorate", "next_period", "reset"]}, :null]},
+        {:union, const: "auto", enum: ["invoice", "prorate", "next_period", "reset"]},
       units: :integer
     ]
   end

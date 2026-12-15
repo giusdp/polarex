@@ -5,13 +5,14 @@ defmodule Polarex.BenefitCustomUpdate do
 
   @type t :: %__MODULE__{
           description: String.t() | nil,
+          external_id: String.t() | nil,
           metadata: map | nil,
           properties: Polarex.BenefitCustomProperties.t() | nil,
           type: String.t(),
           visibility: String.t() | nil
         }
 
-  defstruct [:description, :metadata, :properties, :type, :visibility]
+  defstruct [:description, :external_id, :metadata, :properties, :type, :visibility]
 
   @doc false
   @spec __fields__(atom) :: keyword
@@ -19,9 +20,10 @@ defmodule Polarex.BenefitCustomUpdate do
 
   def __fields__(:t) do
     [
-      description: {:union, [:string, :null]},
+      description: :string,
+      external_id: :string,
       metadata: :map,
-      properties: {:union, [{Polarex.BenefitCustomProperties, :t}, :null]},
+      properties: {Polarex.BenefitCustomProperties, :t},
       type: {:const, "custom"},
       visibility: {:union, [{:enum, ["draft", "private", "public"]}, :null]}
     ]

@@ -8,6 +8,8 @@ defmodule Polarex.LicenseKeyValidate do
           benefit_id: String.t() | nil,
           conditions: map | nil,
           customer_id: String.t() | nil,
+          external_benefit_id: String.t() | nil,
+          external_customer_id: String.t() | nil,
           increment_usage: integer | nil,
           key: String.t(),
           organization_id: String.t()
@@ -18,6 +20,8 @@ defmodule Polarex.LicenseKeyValidate do
     :benefit_id,
     :conditions,
     :customer_id,
+    :external_benefit_id,
+    :external_customer_id,
     :increment_usage,
     :key,
     :organization_id
@@ -29,11 +33,13 @@ defmodule Polarex.LicenseKeyValidate do
 
   def __fields__(:t) do
     [
-      activation_id: {:union, [{:string, "uuid4"}, :null]},
-      benefit_id: {:union, [{:string, "uuid4"}, :null]},
+      activation_id: {:string, "uuid4"},
+      benefit_id: {:string, "uuid4"},
       conditions: :map,
-      customer_id: {:union, [{:string, "uuid4"}, :null]},
-      increment_usage: {:union, [:integer, :null]},
+      customer_id: {:string, "uuid4"},
+      external_benefit_id: :string,
+      external_customer_id: :string,
+      increment_usage: :integer,
       key: :string,
       organization_id: {:string, "uuid4"}
     ]

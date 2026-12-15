@@ -988,6 +988,37 @@ defmodule Polarex.CustomerPortal do
   end
 
   @doc """
+  Create Order
+
+  Prepare a draft order for the first paid period of an ended trial.
+
+  ## Request Body
+
+  **Content Types**: `application/json`
+  """
+  @spec customer_portal_orders_create(body :: Polarex.CustomerOrderCreate.t(), opts :: keyword) ::
+          {:ok, Polarex.CustomerOrder.t()}
+          | {:error, Polarex.HTTPValidationError.t() | Polarex.PaymentNotReady.t()}
+  def customer_portal_orders_create(body, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [body: body],
+      call: {Polarex.CustomerPortal, :customer_portal_orders_create},
+      url: "/v1/customer-portal/orders/",
+      body: body,
+      method: :post,
+      request: [{"application/json", {Polarex.CustomerOrderCreate, :t}}],
+      response: [
+        {201, {Polarex.CustomerOrder, :t}},
+        {403, {Polarex.PaymentNotReady, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
   Generate Order Invoice
 
   Trigger generation of an order's invoice.
@@ -1077,6 +1108,7 @@ defmodule Polarex.CustomerPortal do
     * `product_billing_type`: Filter by product billing type. `recurring` will filter data corresponding to subscriptions creations or renewals. `one_time` will filter data corresponding to one-time purchases.
     * `subscription_id`: Filter by subscription ID.
     * `query`: Search by product or organization name.
+    * `status`: Filter by order status.
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
@@ -1095,6 +1127,7 @@ defmodule Polarex.CustomerPortal do
         :product_id,
         :query,
         :sorting,
+        :status,
         :subscription_id
       ])
 
@@ -1107,6 +1140,67 @@ defmodule Polarex.CustomerPortal do
       response: [
         {200, {Polarex.ListResourceCustomerOrder, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
+  Pay Order
+
+  Submit payment for an order for asynchronous settlement.
+
+  ## Request Body
+
+  **Content Types**: `application/json`
+  """
+  @spec customer_portal_orders_pay(
+          id :: String.t(),
+          body ::
+            Polarex.CustomerOrderPayConfirmationToken.t()
+            | Polarex.CustomerOrderPayPaymentMethod.t()
+            | Polarex.CustomerOrderPaySharedPaymentToken.t()
+            | Polarex.CustomerOrderPayWithoutCredentials.t(),
+          opts :: keyword
+        ) ::
+          {:ok, Polarex.CustomerOrder.t()}
+          | {:error,
+             Polarex.HTTPValidationError.t()
+             | Polarex.ManualRetryLimitExceeded.t()
+             | Polarex.OrderNotEligibleForRetry.t()
+             | Polarex.PaymentAlreadyInProgress.t()
+             | Polarex.PaymentError.t()
+             | Polarex.PaymentNotReady.t()
+             | Polarex.ResourceNotFound.t()}
+  def customer_portal_orders_pay(id, body, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [id: id, body: body],
+      call: {Polarex.CustomerPortal, :customer_portal_orders_pay},
+      url: "/v1/customer-portal/orders/#{id}/pay",
+      body: body,
+      method: :patch,
+      request: [
+        {"application/json",
+         {:union,
+          [
+            {Polarex.CustomerOrderPayConfirmationToken, :t},
+            {Polarex.CustomerOrderPayPaymentMethod, :t},
+            {Polarex.CustomerOrderPaySharedPaymentToken, :t},
+            {Polarex.CustomerOrderPayWithoutCredentials, :t}
+          ]}}
+      ],
+      response: [
+        {202, {Polarex.CustomerOrder, :t}},
+        {402, {Polarex.PaymentError, :t}},
+        {403, {Polarex.PaymentNotReady, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {409,
+         {:union,
+          [{Polarex.OrderNotEligibleForRetry, :t}, {Polarex.PaymentAlreadyInProgress, :t}]}},
+        {422, {Polarex.HTTPValidationError, :t}},
+        {429, {Polarex.ManualRetryLimitExceeded, :t}}
       ],
       opts: opts
     })

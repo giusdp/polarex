@@ -17,7 +17,7 @@ defmodule Polarex.CustomerSubscriptionCancel do
 
   def __fields__(:t) do
     [
-      cancel_at_period_end: {:union, [:boolean, :null]},
+      cancel_at_period_end: :boolean,
       cancellation_comment: {:union, [:string, :null]},
       cancellation_reason:
         {:union,

@@ -19,7 +19,9 @@ defmodule Polarex.Products do
   @spec products_create(
           body :: Polarex.ProductCreateOneTime.t() | Polarex.ProductCreateRecurring.t(),
           opts :: keyword
-        ) :: {:ok, Polarex.Product.t()} | {:error, Polarex.HTTPValidationError.t()}
+        ) ::
+          {:ok, Polarex.Product.t()}
+          | {:error, Polarex.HTTPValidationError.t() | Polarex.NotPermitted.t()}
   def products_create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
@@ -33,7 +35,11 @@ defmodule Polarex.Products do
         {"application/json",
          {:union, [{Polarex.ProductCreateOneTime, :t}, {Polarex.ProductCreateRecurring, :t}]}}
       ],
-      response: [{201, {Polarex.Product, :t}}, {422, {Polarex.HTTPValidationError, :t}}],
+      response: [
+        {201, {Polarex.Product, :t}},
+        {403, {Polarex.NotPermitted, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
       opts: opts
     })
   end
@@ -111,12 +117,16 @@ defmodule Polarex.Products do
   ## Options
 
     * `id`: Filter by product ID.
+    * `external_id`: Filter by product external ID.
     * `organization_id`: Filter by organization ID.
+    * `catalog_id`: Filter by catalog ID.
+    * `catalog_status`: Filter by catalog status.
     * `query`: Filter by product name.
     * `is_archived`: Filter on archived products.
     * `is_recurring`: Filter on recurring products. If `true`, only subscriptions tiers are returned. If `false`, only one-time purchase products are returned. 
     * `benefit_id`: Filter products granting specific benefit.
     * `visibility`: Filter by visibility.
+    * `meter_id`: Filter products with a metered price on one of these meters.
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
@@ -131,11 +141,15 @@ defmodule Polarex.Products do
     query =
       Keyword.take(opts, [
         :benefit_id,
+        :catalog_id,
+        :catalog_status,
+        :external_id,
         :id,
         :is_archived,
         :is_recurring,
         :limit,
         :metadata,
+        :meter_id,
         :organization_id,
         :page,
         :query,

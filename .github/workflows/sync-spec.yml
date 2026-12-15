@@ -2,6 +2,7 @@ name: Sync OpenAPI Spec
 
 # Keeps the SDK in step with Polar with no manual work:
 #   * follows Polar's Current API version (discovered from the API itself),
+#     or the newer one openapi.json is already on,
 #   * refreshes the pinned spec between version releases,
 #   * regenerates lib/ and deletes modules of removed schemas and operations,
 #   * opens or updates a single PR that auto-merges once CI passes.
@@ -121,11 +122,11 @@ jobs:
 
           echo "breaking_count=$BREAKING_COUNT" >> "$GITHUB_OUTPUT"
 
-          # feat bumps the minor version, which is the breaking boundary for
-          # `~> 0.x.y` requirements, so users only move API version on purpose.
+          # An API version move is breaking (`!`), so it releases a new major:
+          # one Polarex major per Polar API version.
           if [ "$VERSION" != "$PREVIOUS_VERSION" ]; then
             echo "kind=version" >> "$GITHUB_OUTPUT"
-            echo "subject=feat(api): move to Polar API version $VERSION" >> "$GITHUB_OUTPUT"
+            echo "subject=feat(api)!: move to Polar API version $VERSION" >> "$GITHUB_OUTPUT"
           elif [ "$BREAKING_COUNT" -gt 0 ]; then
             echo "kind=breaking" >> "$GITHUB_OUTPUT"
             echo "subject=feat(spec): sync OpenAPI spec" >> "$GITHUB_OUTPUT"

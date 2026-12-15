@@ -13,9 +13,9 @@ defmodule Polarex.MemberUpdate do
 
   def __fields__(:t) do
     [
-      email: {:union, [{:string, "email"}, :null]},
-      name: {:union, [:string, :null]},
-      role: {:union, [{:enum, ["owner", "billing_manager", "member"]}, :null]}
+      email: {:string, "email"},
+      name: :string,
+      role: {:enum, ["owner", "billing_manager", "member"]}
     ]
   end
 end

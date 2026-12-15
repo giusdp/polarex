@@ -37,7 +37,7 @@ defmodule Polarex.Benefits do
            | Polarex.BenefitLicenseKeys.t()
            | Polarex.BenefitMeterCredit.t()
            | Polarex.BenefitSlackSharedChannel.t()}
-          | {:error, Polarex.HTTPValidationError.t()}
+          | {:error, Polarex.HTTPValidationError.t() | Polarex.NotPermitted.t()}
   def benefits_create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
@@ -74,6 +74,7 @@ defmodule Polarex.Benefits do
             {Polarex.BenefitMeterCredit, :t},
             {Polarex.BenefitSlackSharedChannel, :t}
           ]}},
+        {403, {Polarex.NotPermitted, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
       ],
       opts: opts
@@ -248,7 +249,10 @@ defmodule Polarex.Benefits do
     * `organization_id`: Filter by organization ID.
     * `type`: Filter by benefit type.
     * `id`: Filter by benefit IDs.
+    * `external_id`: Filter by benefit external ID.
     * `exclude_id`: Exclude benefits with these IDs.
+    * `catalog_id`: Filter by catalog ID.
+    * `catalog_status`: Filter by catalog status.
     * `query`: Filter by description.
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
@@ -263,7 +267,10 @@ defmodule Polarex.Benefits do
 
     query =
       Keyword.take(opts, [
+        :catalog_id,
+        :catalog_status,
         :exclude_id,
+        :external_id,
         :id,
         :limit,
         :metadata,

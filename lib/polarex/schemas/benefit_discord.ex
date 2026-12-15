@@ -4,10 +4,13 @@ defmodule Polarex.BenefitDiscord do
   """
 
   @type t :: %__MODULE__{
+          catalog_id: String.t() | nil,
           created_at: DateTime.t(),
           deletable: boolean,
           description: String.t(),
+          external_id: String.t() | nil,
           id: String.t(),
+          is_current: boolean,
           is_deleted: boolean,
           metadata: map,
           modified_at: DateTime.t() | nil,
@@ -20,10 +23,13 @@ defmodule Polarex.BenefitDiscord do
         }
 
   defstruct [
+    :catalog_id,
     :created_at,
     :deletable,
     :description,
+    :external_id,
     :id,
+    :is_current,
     :is_deleted,
     :metadata,
     :modified_at,
@@ -41,10 +47,13 @@ defmodule Polarex.BenefitDiscord do
 
   def __fields__(:t) do
     [
+      catalog_id: {:union, [{:string, "uuid4"}, :null]},
       created_at: {:string, "date-time"},
       deletable: :boolean,
       description: :string,
+      external_id: {:union, [:string, :null]},
       id: {:string, "uuid4"},
+      is_current: :boolean,
       is_deleted: :boolean,
       metadata: :map,
       modified_at: {:union, [{:string, "date-time"}, :null]},

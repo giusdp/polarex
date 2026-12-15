@@ -5,12 +5,13 @@ defmodule Polarex.BenefitDownloadablesUpdate do
 
   @type t :: %__MODULE__{
           description: String.t() | nil,
+          external_id: String.t() | nil,
           metadata: map | nil,
           properties: Polarex.BenefitDownloadablesCreateProperties.t() | nil,
           type: String.t()
         }
 
-  defstruct [:description, :metadata, :properties, :type]
+  defstruct [:description, :external_id, :metadata, :properties, :type]
 
   @doc false
   @spec __fields__(atom) :: keyword
@@ -18,9 +19,10 @@ defmodule Polarex.BenefitDownloadablesUpdate do
 
   def __fields__(:t) do
     [
-      description: {:union, [:string, :null]},
+      description: :string,
+      external_id: :string,
       metadata: :map,
-      properties: {:union, [{Polarex.BenefitDownloadablesCreateProperties, :t}, :null]},
+      properties: {Polarex.BenefitDownloadablesCreateProperties, :t},
       type: {:const, "downloadables"}
     ]
   end

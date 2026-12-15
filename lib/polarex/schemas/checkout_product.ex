@@ -14,10 +14,12 @@ defmodule Polarex.CheckoutProduct do
             | Polarex.BenefitMeterCreditPublic.t()
             | Polarex.BenefitSlackSharedChannelPublic.t()
           ],
+          catalog_id: String.t() | nil,
           created_at: DateTime.t(),
           description: String.t() | nil,
           id: String.t(),
           is_archived: boolean,
+          is_current: boolean,
           is_recurring: boolean,
           medias: [Polarex.ProductMediaFileRead.t()],
           meter_interval: String.t() | nil,
@@ -35,10 +37,12 @@ defmodule Polarex.CheckoutProduct do
 
   defstruct [
     :benefits,
+    :catalog_id,
     :created_at,
     :description,
     :id,
     :is_archived,
+    :is_current,
     :is_recurring,
     :medias,
     :meter_interval,
@@ -72,10 +76,12 @@ defmodule Polarex.CheckoutProduct do
           {Polarex.BenefitSlackSharedChannelPublic, :t}
         ]
       ],
+      catalog_id: {:union, [{:string, "uuid4"}, :null]},
       created_at: {:string, "date-time"},
       description: {:union, [:string, :null]},
       id: {:string, "uuid4"},
       is_archived: :boolean,
+      is_current: :boolean,
       is_recurring: :boolean,
       medias: [{Polarex.ProductMediaFileRead, :t}],
       meter_interval: {:union, [{:enum, ["day", "week", "month", "year"]}, :null]},

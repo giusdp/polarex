@@ -5,38 +5,36 @@ defmodule Polarex.OrganizationFeatureSettings do
 
   @type t :: %__MODULE__{
           checkout_localization_enabled: boolean | nil,
-          compass_enabled: boolean | nil,
+          config_as_code_enabled: boolean | nil,
           dispute_auto_accept_enabled: boolean | nil,
           disputes_enabled: boolean | nil,
           issue_funding_enabled: boolean | nil,
-          member_model_enabled: boolean | nil,
           merchant_migration_enabled: boolean | nil,
-          meter_cycling_enabled: boolean | nil,
           off_session_charges_enabled: boolean | nil,
           overview_metrics: [String.t()] | nil,
           preview_access_enabled: boolean | nil,
+          reducer_billing_enabled: boolean | nil,
+          reducer_unique_meters_enabled: boolean | nil,
           reset_proration_behavior_enabled: boolean | nil,
           slack_benefit_enabled: boolean | nil,
-          sso_enabled: boolean | nil,
-          wallets_enabled: boolean | nil
+          sso_enabled: boolean | nil
         }
 
   defstruct [
     :checkout_localization_enabled,
-    :compass_enabled,
+    :config_as_code_enabled,
     :dispute_auto_accept_enabled,
     :disputes_enabled,
     :issue_funding_enabled,
-    :member_model_enabled,
     :merchant_migration_enabled,
-    :meter_cycling_enabled,
     :off_session_charges_enabled,
     :overview_metrics,
     :preview_access_enabled,
+    :reducer_billing_enabled,
+    :reducer_unique_meters_enabled,
     :reset_proration_behavior_enabled,
     :slack_benefit_enabled,
-    :sso_enabled,
-    :wallets_enabled
+    :sso_enabled
   ]
 
   @doc false
@@ -46,20 +44,19 @@ defmodule Polarex.OrganizationFeatureSettings do
   def __fields__(:t) do
     [
       checkout_localization_enabled: :boolean,
-      compass_enabled: :boolean,
+      config_as_code_enabled: :boolean,
       dispute_auto_accept_enabled: :boolean,
       disputes_enabled: :boolean,
       issue_funding_enabled: :boolean,
-      member_model_enabled: :boolean,
       merchant_migration_enabled: :boolean,
-      meter_cycling_enabled: :boolean,
       off_session_charges_enabled: :boolean,
       overview_metrics: {:union, [[:string], :null]},
       preview_access_enabled: :boolean,
+      reducer_billing_enabled: :boolean,
+      reducer_unique_meters_enabled: :boolean,
       reset_proration_behavior_enabled: :boolean,
       slack_benefit_enabled: :boolean,
-      sso_enabled: :boolean,
-      wallets_enabled: :boolean
+      sso_enabled: :boolean
     ]
   end
 end

@@ -4,10 +4,12 @@ defmodule Polarex.OrderProduct do
   """
 
   @type t :: %__MODULE__{
+          catalog_id: String.t() | nil,
           created_at: DateTime.t(),
           description: String.t() | nil,
           id: String.t(),
           is_archived: boolean,
+          is_current: boolean,
           is_recurring: boolean,
           metadata: map,
           meter_interval: String.t() | nil,
@@ -23,10 +25,12 @@ defmodule Polarex.OrderProduct do
         }
 
   defstruct [
+    :catalog_id,
     :created_at,
     :description,
     :id,
     :is_archived,
+    :is_current,
     :is_recurring,
     :metadata,
     :meter_interval,
@@ -47,10 +51,12 @@ defmodule Polarex.OrderProduct do
 
   def __fields__(:t) do
     [
+      catalog_id: {:union, [{:string, "uuid4"}, :null]},
       created_at: {:string, "date-time"},
       description: {:union, [:string, :null]},
       id: {:string, "uuid4"},
       is_archived: :boolean,
+      is_current: :boolean,
       is_recurring: :boolean,
       metadata: :map,
       meter_interval: {:union, [{:enum, ["day", "week", "month", "year"]}, :null]},

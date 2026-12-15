@@ -7,17 +7,18 @@ defmodule Polarex.OrganizationCreate do
           avatar_url: String.t() | nil,
           country: String.t() | nil,
           customer_email_settings: Polarex.OrganizationCustomerEmailSettings.t() | nil,
+          customer_invoice_prefix: String.t() | nil,
           customer_portal_settings: Polarex.OrganizationCustomerPortalSettings.t() | nil,
           default_presentment_currency: String.t() | nil,
           default_tax_behavior: String.t() | nil,
-          details: Polarex.OrganizationDetails.t() | nil,
+          details: Polarex.OrganizationDetailsInput.t() | nil,
           email: String.t() | nil,
+          external_id: String.t() | nil,
           feature_settings: Polarex.OrganizationFeatureSettingsUpdate.t() | nil,
           legal_entity: map | nil,
           name: String.t(),
-          slug: String.t(),
-          socials: [Polarex.OrganizationSocialLink.t()] | nil,
-          subscription_settings: Polarex.OrganizationSubscriptionSettings.t() | nil,
+          slug: String.t() | nil,
+          subscription_settings: Polarex.OrganizationSubscriptionSettingsInput.t() | nil,
           website: String.t() | nil
         }
 
@@ -25,16 +26,17 @@ defmodule Polarex.OrganizationCreate do
     :avatar_url,
     :country,
     :customer_email_settings,
+    :customer_invoice_prefix,
     :customer_portal_settings,
     :default_presentment_currency,
     :default_tax_behavior,
     :details,
     :email,
+    :external_id,
     :feature_settings,
     :legal_entity,
     :name,
     :slug,
-    :socials,
     :subscription_settings,
     :website
   ]
@@ -299,6 +301,7 @@ defmodule Polarex.OrganizationCreate do
            :null
          ]},
       customer_email_settings: {:union, [{Polarex.OrganizationCustomerEmailSettings, :t}, :null]},
+      customer_invoice_prefix: :string,
       customer_portal_settings:
         {:union, [{Polarex.OrganizationCustomerPortalSettings, :t}, :null]},
       default_presentment_currency:
@@ -432,14 +435,15 @@ defmodule Polarex.OrganizationCreate do
            "zmw"
          ]},
       default_tax_behavior: {:enum, ["location", "inclusive", "exclusive"]},
-      details: {:union, [{Polarex.OrganizationDetails, :t}, :null]},
+      details: {:union, [{Polarex.OrganizationDetailsInput, :t}, :null]},
       email: {:union, [{:string, "email"}, :null]},
+      external_id: {:union, [:string, :null]},
       feature_settings: {:union, [{Polarex.OrganizationFeatureSettingsUpdate, :t}, :null]},
       legal_entity: {:union, [:map, :null]},
       name: :string,
-      slug: :string,
-      socials: {:union, [[{Polarex.OrganizationSocialLink, :t}], :null]},
-      subscription_settings: {:union, [{Polarex.OrganizationSubscriptionSettings, :t}, :null]},
+      slug: {:union, [:string, :null]},
+      subscription_settings:
+        {:union, [{Polarex.OrganizationSubscriptionSettingsInput, :t}, :null]},
       website: {:union, [{:string, "uri"}, :null]}
     ]
   end

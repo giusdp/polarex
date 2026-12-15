@@ -17,7 +17,6 @@ defmodule Polarex.CheckoutUpdatePublic do
           locale: String.t() | nil,
           payment_method_type: String.t() | nil,
           product_id: String.t() | nil,
-          product_price_id: String.t() | nil,
           seats: integer | nil,
           units: integer | nil
         }
@@ -36,7 +35,6 @@ defmodule Polarex.CheckoutUpdatePublic do
     :locale,
     :payment_method_type,
     :product_id,
-    :product_price_id,
     :seats,
     :units
   ]
@@ -47,22 +45,21 @@ defmodule Polarex.CheckoutUpdatePublic do
 
   def __fields__(:t) do
     [
-      allow_trial: {:union, [{:const, false}, :null]},
-      amount: {:union, [:integer, :null]},
+      allow_trial: {:const, false},
+      amount: :integer,
       custom_field_data: :map,
-      customer_billing_address: {:union, [{Polarex.AddressInput, :t}, :null]},
+      customer_billing_address: {Polarex.AddressInput, :t},
       customer_billing_name: {:union, [:string, :null]},
       customer_email: {:union, [{:string, "email"}, :null]},
       customer_name: {:union, [:string, :null]},
       customer_tax_id: {:union, [:string, :null]},
       discount_code: {:union, [:string, :null]},
-      is_business_customer: {:union, [:boolean, :null]},
+      is_business_customer: :boolean,
       locale: {:union, [:string, :null]},
       payment_method_type: {:union, [:string, :null]},
-      product_id: {:union, [{:string, "uuid4"}, :null]},
-      product_price_id: {:union, [{:string, "uuid4"}, :null]},
-      seats: {:union, [:integer, :null]},
-      units: {:union, [:integer, :null]}
+      product_id: {:string, "uuid4"},
+      seats: :integer,
+      units: :integer
     ]
   end
 end

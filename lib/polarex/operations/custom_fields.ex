@@ -146,6 +146,8 @@ defmodule Polarex.CustomFields do
     * `organization_id`: Filter by organization ID.
     * `query`: Filter by custom field name or slug.
     * `type`: Filter by custom field type.
+    * `catalog_id`: Filter by catalog ID.
+    * `catalog_status`: Filter by catalog status.
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
@@ -155,7 +157,18 @@ defmodule Polarex.CustomFields do
           {:ok, Polarex.ListResourceCustomField.t()} | {:error, Polarex.HTTPValidationError.t()}
   def custom_fields_list(opts \\ []) do
     client = opts[:client] || @default_client
-    query = Keyword.take(opts, [:limit, :organization_id, :page, :query, :sorting, :type])
+
+    query =
+      Keyword.take(opts, [
+        :catalog_id,
+        :catalog_status,
+        :limit,
+        :organization_id,
+        :page,
+        :query,
+        :sorting,
+        :type
+      ])
 
     client.request(%{
       args: [],

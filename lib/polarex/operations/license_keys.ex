@@ -463,6 +463,7 @@ defmodule Polarex.LicenseKeys do
           {:ok, Polarex.LicenseKeyRead.t()}
           | {:error,
              Polarex.HTTPValidationError.t()
+             | Polarex.NotPermitted.t()
              | Polarex.ResourceNotFound.t()
              | Polarex.Unauthorized.t()}
   def license_keys_update(id, body, opts \\ []) do
@@ -478,6 +479,7 @@ defmodule Polarex.LicenseKeys do
       response: [
         {200, {Polarex.LicenseKeyRead, :t}},
         {401, {Polarex.Unauthorized, :t}},
+        {403, {Polarex.NotPermitted, :t}},
         {404, {Polarex.ResourceNotFound, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
       ],

@@ -20,9 +20,9 @@ defmodule Polarex.CustomFieldUpdateText do
   def __fields__(:t) do
     [
       metadata: :map,
-      name: {:union, [:string, :null]},
-      properties: {:union, [{Polarex.CustomFieldTextProperties, :t}, :null]},
-      slug: {:union, [:string, :null]},
+      name: :string,
+      properties: {Polarex.CustomFieldTextProperties, :t},
+      slug: :string,
       type: {:const, "text"}
     ]
   end

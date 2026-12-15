@@ -5,13 +5,21 @@ defmodule Polarex.SubscriptionUpdateBase do
 
   @type t :: %__MODULE__{
           discount_id: String.t() | nil,
+          external_product_id: String.t() | nil,
           metadata: map | nil,
           product_id: String.t() | nil,
           proration_behavior: String.t() | nil,
           trial_end: DateTime.t() | String.t() | nil
         }
 
-  defstruct [:discount_id, :metadata, :product_id, :proration_behavior, :trial_end]
+  defstruct [
+    :discount_id,
+    :external_product_id,
+    :metadata,
+    :product_id,
+    :proration_behavior,
+    :trial_end
+  ]
 
   @doc false
   @spec __fields__(atom) :: keyword
@@ -20,11 +28,12 @@ defmodule Polarex.SubscriptionUpdateBase do
   def __fields__(:t) do
     [
       discount_id: {:union, [{:string, "uuid4"}, :null]},
+      external_product_id: :string,
       metadata: :map,
-      product_id: {:union, [{:string, "uuid4"}, :null]},
+      product_id: {:string, "uuid4"},
       proration_behavior:
-        {:union, [{:enum, ["invoice", "prorate", "next_period", "reset"]}, :null]},
-      trial_end: {:union, [{:const, "now"}, {:string, "date-time"}, :null]}
+        {:union, const: "auto", enum: ["invoice", "prorate", "next_period", "reset"]},
+      trial_end: {:union, const: "now", string: "date-time"}
     ]
   end
 end

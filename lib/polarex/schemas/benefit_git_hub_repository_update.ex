@@ -5,12 +5,13 @@ defmodule Polarex.BenefitGitHubRepositoryUpdate do
 
   @type t :: %__MODULE__{
           description: String.t() | nil,
+          external_id: String.t() | nil,
           metadata: map | nil,
           properties: Polarex.BenefitGitHubRepositoryCreateProperties.t() | nil,
           type: String.t()
         }
 
-  defstruct [:description, :metadata, :properties, :type]
+  defstruct [:description, :external_id, :metadata, :properties, :type]
 
   @doc false
   @spec __fields__(atom) :: keyword
@@ -18,9 +19,10 @@ defmodule Polarex.BenefitGitHubRepositoryUpdate do
 
   def __fields__(:t) do
     [
-      description: {:union, [:string, :null]},
+      description: :string,
+      external_id: :string,
       metadata: :map,
-      properties: {:union, [{Polarex.BenefitGitHubRepositoryCreateProperties, :t}, :null]},
+      properties: {Polarex.BenefitGitHubRepositoryCreateProperties, :t},
       type: {:const, "github_repository"}
     ]
   end

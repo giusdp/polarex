@@ -5,6 +5,7 @@ defmodule Polarex.BenefitDiscordCreate do
 
   @type t :: %__MODULE__{
           description: String.t(),
+          external_id: String.t() | nil,
           metadata: map | nil,
           organization_id: String.t() | nil,
           properties: Polarex.BenefitDiscordCreateProperties.t(),
@@ -12,7 +13,15 @@ defmodule Polarex.BenefitDiscordCreate do
           visibility: String.t() | nil
         }
 
-  defstruct [:description, :metadata, :organization_id, :properties, :type, :visibility]
+  defstruct [
+    :description,
+    :external_id,
+    :metadata,
+    :organization_id,
+    :properties,
+    :type,
+    :visibility
+  ]
 
   @doc false
   @spec __fields__(atom) :: keyword
@@ -21,6 +30,7 @@ defmodule Polarex.BenefitDiscordCreate do
   def __fields__(:t) do
     [
       description: :string,
+      external_id: :string,
       metadata: :map,
       organization_id: {:union, [{:string, "uuid4"}, :null]},
       properties: {Polarex.BenefitDiscordCreateProperties, :t},

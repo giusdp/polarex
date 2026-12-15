@@ -6,13 +6,14 @@ defmodule Polarex.ProductUpdate do
   @type t :: %__MODULE__{
           attached_custom_fields: [Polarex.AttachedCustomFieldCreate.t()] | nil,
           description: String.t() | nil,
+          external_id: String.t() | nil,
           is_archived: boolean | nil,
           medias: [String.t()] | nil,
           metadata: map | nil,
           name: String.t() | nil,
           prices:
             [
-              map
+              Polarex.ExistingProductPrice.t()
               | Polarex.ProductPriceCustomCreate.t()
               | Polarex.ProductPriceFixedCreate.t()
               | Polarex.ProductPriceMeteredTiersCreate.t()
@@ -21,25 +22,24 @@ defmodule Polarex.ProductUpdate do
               | Polarex.ProductPriceUnitBasedCreate.t()
             ]
             | nil,
-          recurring_interval: String.t() | nil,
-          recurring_interval_count: integer | nil,
           trial_interval: String.t() | nil,
           trial_interval_count: integer | nil,
+          trial_payment_setup_required: boolean | nil,
           visibility: String.t() | nil
         }
 
   defstruct [
     :attached_custom_fields,
     :description,
+    :external_id,
     :is_archived,
     :medias,
     :metadata,
     :name,
     :prices,
-    :recurring_interval,
-    :recurring_interval_count,
     :trial_interval,
     :trial_interval_count,
+    :trial_payment_setup_required,
     :visibility
   ]
 
@@ -49,33 +49,28 @@ defmodule Polarex.ProductUpdate do
 
   def __fields__(:t) do
     [
-      attached_custom_fields: {:union, [[{Polarex.AttachedCustomFieldCreate, :t}], :null]},
+      attached_custom_fields: [{Polarex.AttachedCustomFieldCreate, :t}],
       description: {:union, [:string, :null]},
-      is_archived: {:union, [:boolean, :null]},
-      medias: {:union, [[string: "uuid4"], :null]},
+      external_id: :string,
+      is_archived: :boolean,
+      medias: [string: "uuid4"],
       metadata: :map,
-      name: {:union, [:string, :null]},
-      prices:
-        {:union,
-         [
-           [
-             union: [
-               :map,
-               {Polarex.ProductPriceCustomCreate, :t},
-               {Polarex.ProductPriceFixedCreate, :t},
-               {Polarex.ProductPriceMeteredTiersCreate, :t},
-               {Polarex.ProductPriceMeteredUnitCreate, :t},
-               {Polarex.ProductPriceSeatBasedCreate, :t},
-               {Polarex.ProductPriceUnitBasedCreate, :t}
-             ]
-           ],
-           :null
-         ]},
-      recurring_interval: {:union, [{:enum, ["day", "week", "month", "year"]}, :null]},
-      recurring_interval_count: {:union, [:integer, :null]},
+      name: :string,
+      prices: [
+        union: [
+          {Polarex.ExistingProductPrice, :t},
+          {Polarex.ProductPriceCustomCreate, :t},
+          {Polarex.ProductPriceFixedCreate, :t},
+          {Polarex.ProductPriceMeteredTiersCreate, :t},
+          {Polarex.ProductPriceMeteredUnitCreate, :t},
+          {Polarex.ProductPriceSeatBasedCreate, :t},
+          {Polarex.ProductPriceUnitBasedCreate, :t}
+        ]
+      ],
       trial_interval: {:union, [{:enum, ["day", "week", "month", "year"]}, :null]},
       trial_interval_count: {:union, [:integer, :null]},
-      visibility: {:union, [{:enum, ["draft", "private", "public"]}, :null]}
+      trial_payment_setup_required: :boolean,
+      visibility: {:enum, ["draft", "private", "public"]}
     ]
   end
 end

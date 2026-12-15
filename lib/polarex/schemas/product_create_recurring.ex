@@ -6,6 +6,7 @@ defmodule Polarex.ProductCreateRecurring do
   @type t :: %__MODULE__{
           attached_custom_fields: [Polarex.AttachedCustomFieldCreate.t()] | nil,
           description: String.t() | nil,
+          external_id: String.t() | nil,
           medias: [String.t()] | nil,
           metadata: map | nil,
           meter_interval: String.t() | nil,
@@ -24,12 +25,14 @@ defmodule Polarex.ProductCreateRecurring do
           recurring_interval_count: integer | nil,
           trial_interval: String.t() | nil,
           trial_interval_count: integer | nil,
+          trial_payment_setup_required: boolean | nil,
           visibility: String.t() | nil
         }
 
   defstruct [
     :attached_custom_fields,
     :description,
+    :external_id,
     :medias,
     :metadata,
     :meter_interval,
@@ -41,6 +44,7 @@ defmodule Polarex.ProductCreateRecurring do
     :recurring_interval_count,
     :trial_interval,
     :trial_interval_count,
+    :trial_payment_setup_required,
     :visibility
   ]
 
@@ -52,6 +56,7 @@ defmodule Polarex.ProductCreateRecurring do
     [
       attached_custom_fields: [{Polarex.AttachedCustomFieldCreate, :t}],
       description: {:union, [:string, :null]},
+      external_id: :string,
       medias: {:union, [[string: "uuid4"], :null]},
       metadata: :map,
       meter_interval: {:union, [{:enum, ["day", "week", "month", "year"]}, :null]},
@@ -72,6 +77,7 @@ defmodule Polarex.ProductCreateRecurring do
       recurring_interval_count: :integer,
       trial_interval: {:union, [{:enum, ["day", "week", "month", "year"]}, :null]},
       trial_interval_count: {:union, [:integer, :null]},
+      trial_payment_setup_required: :boolean,
       visibility: {:enum, ["draft", "private", "public"]}
     ]
   end

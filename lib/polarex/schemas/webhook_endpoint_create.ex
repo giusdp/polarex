@@ -20,7 +20,7 @@ defmodule Polarex.WebhookEndpointCreate do
 
   def __fields__(:t) do
     [
-      api_version: {:enum, ["2026-04", "2026-10"]},
+      api_version: {:enum, ["2026-04", "2026-10", "2027-01"]},
       events: [
         enum: [
           "checkout.created",

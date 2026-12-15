@@ -18,8 +18,12 @@ defmodule Polarex.GrantedLicenseKey do
           member: Polarex.LicenseKeyMember.t() | nil,
           member_id: String.t() | nil,
           modified_at: DateTime.t() | nil,
+          order: Polarex.LicenseKeyOrder.t() | nil,
+          order_id: String.t() | nil,
           organization_id: String.t(),
           status: String.t(),
+          subscription: Polarex.LicenseKeySubscription.t() | nil,
+          subscription_id: String.t() | nil,
           usage: integer,
           validations: integer
         }
@@ -39,8 +43,12 @@ defmodule Polarex.GrantedLicenseKey do
     :member,
     :member_id,
     :modified_at,
+    :order,
+    :order_id,
     :organization_id,
     :status,
+    :subscription,
+    :subscription_id,
     :usage,
     :validations
   ]
@@ -65,8 +73,12 @@ defmodule Polarex.GrantedLicenseKey do
       member: {:union, [{Polarex.LicenseKeyMember, :t}, :null]},
       member_id: {:union, [{:string, "uuid4"}, :null]},
       modified_at: {:union, [{:string, "date-time"}, :null]},
+      order: {:union, [{Polarex.LicenseKeyOrder, :t}, :null]},
+      order_id: {:union, [{:string, "uuid4"}, :null]},
       organization_id: {:string, "uuid4"},
       status: {:const, "granted"},
+      subscription: {:union, [{Polarex.LicenseKeySubscription, :t}, :null]},
+      subscription_id: {:union, [{:string, "uuid4"}, :null]},
       usage: :integer,
       validations: :integer
     ]

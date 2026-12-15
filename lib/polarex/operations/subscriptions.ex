@@ -181,8 +181,12 @@ defmodule Polarex.Subscriptions do
 
   Create a subscription programmatically.
 
-  This endpoint only allows to create subscription on free products.
-  For paid products, use the checkout flow.
+  Supports free products and paid products with a trial that does not require
+  upfront payment setup. Paid subscriptions start with the product's configured
+  trial period. For other paid products, use the checkout flow.
+
+  Reference the customer by Polar ID or external ID. Reference the product by
+  Polar ID, or by external ID together with an external customer ID.
 
   No initial order will be created and no confirmation email will be sent.
 
@@ -195,9 +199,15 @@ defmodule Polarex.Subscriptions do
   @spec subscriptions_create(
           body ::
             Polarex.SubscriptionCreateCustomer.t()
+            | Polarex.SubscriptionCreateExternal.t()
             | Polarex.SubscriptionCreateExternalCustomer.t(),
           opts :: keyword
-        ) :: {:ok, Polarex.Subscription.t()} | {:error, Polarex.HTTPValidationError.t()}
+        ) ::
+          {:ok, Polarex.Subscription.t()}
+          | {:error,
+             Polarex.AlreadyActiveSubscription.t()
+             | Polarex.HTTPValidationError.t()
+             | Polarex.TrialAlreadyRedeemed.t()}
   def subscriptions_create(body, opts \\ []) do
     client = opts[:client] || @default_client
 
@@ -212,10 +222,16 @@ defmodule Polarex.Subscriptions do
          {:union,
           [
             {Polarex.SubscriptionCreateCustomer, :t},
+            {Polarex.SubscriptionCreateExternal, :t},
             {Polarex.SubscriptionCreateExternalCustomer, :t}
           ]}}
       ],
-      response: [{201, {Polarex.Subscription, :t}}, {422, {Polarex.HTTPValidationError, :t}}],
+      response: [
+        {201, {Polarex.Subscription, :t}},
+        {409,
+         {:union, [{Polarex.AlreadyActiveSubscription, :t}, {Polarex.TrialAlreadyRedeemed, :t}]}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
       opts: opts
     })
   end
@@ -258,6 +274,7 @@ defmodule Polarex.Subscriptions do
 
     * `organization_id`: Filter by organization ID.
     * `product_id`: Filter by product ID.
+    * `external_product_id`: Filter by product external ID.
     * `customer_id`: Filter by customer ID.
     * `external_customer_id`: Filter by customer external ID.
     * `discount_id`: Filter by discount ID.
@@ -269,6 +286,7 @@ defmodule Polarex.Subscriptions do
     * `canceled_at_before`: Filter by cancellation date (before or equal to).
     * `started_after`: Only include subscriptions started after this date.
     * `started_before`: Only include subscriptions started before this date.
+    * `query`: Filter by customer name, email or external ID, or a subscription or customer ID.
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
@@ -290,11 +308,13 @@ defmodule Polarex.Subscriptions do
         :customer_id,
         :discount_id,
         :external_customer_id,
+        :external_product_id,
         :limit,
         :metadata,
         :organization_id,
         :page,
         :product_id,
+        :query,
         :sorting,
         :started_after,
         :started_before,

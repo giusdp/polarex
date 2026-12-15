@@ -6,8 +6,8 @@ defmodule Polarex.SeatClaimInfo do
   @type t :: %__MODULE__{
           can_claim: boolean,
           customer_email: String.t(),
-          organization_name: String.t(),
-          organization_slug: String.t(),
+          organization_name: String.t() | nil,
+          organization_slug: String.t() | nil,
           product_id: String.t(),
           product_name: String.t()
         }
@@ -29,8 +29,8 @@ defmodule Polarex.SeatClaimInfo do
     [
       can_claim: :boolean,
       customer_email: :string,
-      organization_name: :string,
-      organization_slug: :string,
+      organization_name: {:union, [:string, :null]},
+      organization_slug: {:union, [:string, :null]},
       product_id: {:string, "uuid"},
       product_name: :string
     ]

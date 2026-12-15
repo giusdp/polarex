@@ -12,6 +12,6 @@ defmodule Polarex.FilePatch do
   def __fields__(type \\ :t)
 
   def __fields__(:t) do
-    [name: {:union, [:string, :null]}, version: {:union, [:string, :null]}]
+    [name: :string, version: :string]
   end
 end

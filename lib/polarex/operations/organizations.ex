@@ -31,6 +31,45 @@ defmodule Polarex.Organizations do
   end
 
   @doc """
+  Add Organization Embed Hosts
+
+  Allow hosts to embed an organization's checkout.
+
+  Hosts already on the list are left as they are.
+
+  **Scopes**: `organizations:write`
+
+  ## Request Body
+
+  **Content Types**: `application/json`
+  """
+  @spec organizations_add_embed_hosts(
+          id :: String.t(),
+          body :: Polarex.OrganizationEmbedHostsAdd.t(),
+          opts :: keyword
+        ) ::
+          {:ok, Polarex.OrganizationEmbedHosts.t()}
+          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
+  def organizations_add_embed_hosts(id, body, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [id: id, body: body],
+      call: {Polarex.Organizations, :organizations_add_embed_hosts},
+      url: "/v1/organizations/#{id}/embed-hosts",
+      body: body,
+      method: :post,
+      request: [{"application/json", {Polarex.OrganizationEmbedHostsAdd, :t}}],
+      response: [
+        {200, {Polarex.OrganizationEmbedHosts, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
   Create Organization
 
   Create an organization.
@@ -126,6 +165,69 @@ defmodule Polarex.Organizations do
   end
 
   @doc """
+  List Organization Embed Hosts
+
+  List the hosts allowed to embed an organization's checkout.
+
+  **Scopes**: `organizations:read` `organizations:write`
+  """
+  @spec organizations_list_embed_hosts(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.OrganizationEmbedHosts.t()}
+          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
+  def organizations_list_embed_hosts(id, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [id: id],
+      call: {Polarex.Organizations, :organizations_list_embed_hosts},
+      url: "/v1/organizations/#{id}/embed-hosts",
+      method: :get,
+      response: [
+        {200, {Polarex.OrganizationEmbedHosts, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
+  Remove Organization Embed Host
+
+  Stop a host from embedding an organization's checkout.
+
+  Embeds on that host stop working at once.
+
+  **Scopes**: `organizations:write`
+
+  ## Options
+
+    * `host`: The host to remove, as written on the list.
+
+  """
+  @spec organizations_remove_embed_host(id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.OrganizationEmbedHosts.t()}
+          | {:error, Polarex.HTTPValidationError.t() | Polarex.ResourceNotFound.t()}
+  def organizations_remove_embed_host(id, opts \\ []) do
+    client = opts[:client] || @default_client
+    query = Keyword.take(opts, [:host])
+
+    client.request(%{
+      args: [id: id],
+      call: {Polarex.Organizations, :organizations_remove_embed_host},
+      url: "/v1/organizations/#{id}/embed-hosts",
+      method: :delete,
+      query: query,
+      response: [
+        {200, {Polarex.OrganizationEmbedHosts, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
   Update Organization
 
   Update an organization.
@@ -147,7 +249,8 @@ defmodule Polarex.Organizations do
              | Polarex.HTTPValidationError.t()
              | Polarex.NotPermitted.t()
              | Polarex.ResourceNotFound.t()
-             | Polarex.SSOEnforcementRequiresConnection.t()}
+             | Polarex.SSOEnforcementRequiresConnection.t()
+             | Polarex.SSORequiresVerifiedDomain.t()}
   def organizations_update(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
@@ -162,7 +265,12 @@ defmodule Polarex.Organizations do
         {200, {Polarex.Organization, :t}},
         {403, {:union, [{Polarex.DisputeAutoAcceptNotEnabled, :t}, {Polarex.NotPermitted, :t}]}},
         {404, {Polarex.ResourceNotFound, :t}},
-        {409, {Polarex.SSOEnforcementRequiresConnection, :t}},
+        {409,
+         {:union,
+          [
+            {Polarex.SSOEnforcementRequiresConnection, :t},
+            {Polarex.SSORequiresVerifiedDomain, :t}
+          ]}},
         {422, {Polarex.HTTPValidationError, :t}}
       ],
       opts: opts

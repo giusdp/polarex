@@ -22,7 +22,7 @@ defmodule Polarex.LicenseKeyUpdate do
       expires_at: {:union, [{:string, "date-time"}, :null]},
       limit_activations: {:union, [:integer, :null]},
       limit_usage: {:union, [:integer, :null]},
-      status: {:union, [{:enum, ["granted", "revoked", "disabled"]}, :null]},
+      status: {:enum, ["granted", "revoked", "disabled"]},
       usage: :integer
     ]
   end

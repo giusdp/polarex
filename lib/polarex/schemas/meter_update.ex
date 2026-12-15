@@ -11,6 +11,7 @@ defmodule Polarex.MeterUpdate do
             | nil,
           custom_label: String.t() | nil,
           custom_multiplier: integer | nil,
+          external_id: String.t() | nil,
           filter: Polarex.Filter.t() | nil,
           is_archived: boolean | nil,
           metadata: map | nil,
@@ -22,6 +23,7 @@ defmodule Polarex.MeterUpdate do
     :aggregation,
     :custom_label,
     :custom_multiplier,
+    :external_id,
     :filter,
     :is_archived,
     :metadata,
@@ -40,16 +42,16 @@ defmodule Polarex.MeterUpdate do
          [
            {Polarex.CountAggregation, :t},
            {Polarex.PropertyAggregation, :t},
-           {Polarex.UniqueAggregation, :t},
-           :null
+           {Polarex.UniqueAggregation, :t}
          ]},
       custom_label: {:union, [:string, :null]},
       custom_multiplier: {:union, [:integer, :null]},
-      filter: {:union, [{Polarex.Filter, :t}, :null]},
-      is_archived: {:union, [:boolean, :null]},
+      external_id: {:union, [:string, :null]},
+      filter: {Polarex.Filter, :t},
+      is_archived: :boolean,
       metadata: :map,
-      name: {:union, [:string, :null]},
-      unit: {:union, [{:enum, ["scalar", "token", "custom"]}, :null]}
+      name: :string,
+      unit: {:enum, ["scalar", "token", "custom"]}
     ]
   end
 end

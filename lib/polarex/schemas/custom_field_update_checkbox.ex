@@ -20,9 +20,9 @@ defmodule Polarex.CustomFieldUpdateCheckbox do
   def __fields__(:t) do
     [
       metadata: :map,
-      name: {:union, [:string, :null]},
-      properties: {:union, [{Polarex.CustomFieldCheckboxProperties, :t}, :null]},
-      slug: {:union, [:string, :null]},
+      name: :string,
+      properties: {Polarex.CustomFieldCheckboxProperties, :t},
+      slug: :string,
       type: {:const, "checkbox"}
     ]
   end

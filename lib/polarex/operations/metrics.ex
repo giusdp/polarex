@@ -22,6 +22,7 @@ defmodule Polarex.Metrics do
     * `interval`: Interval between two timestamps.
     * `organization_id`: Filter by organization ID.
     * `product_id`: Filter by product ID.
+    * `external_product_id`: Filter by product external ID.
     * `billing_type`: Filter by billing type. `recurring` will filter data corresponding to subscriptions creations or renewals. `one_time` will filter data corresponding to one-time purchases.
     * `customer_id`: Filter by customer ID.
     * `metrics`: List of metric slugs to focus on. When provided, only the queries needed for these metrics will be executed, improving performance. If not provided, all metrics are returned.
@@ -37,6 +38,7 @@ defmodule Polarex.Metrics do
         :billing_type,
         :customer_id,
         :end_date,
+        :external_product_id,
         :interval,
         :metrics,
         :organization_id,

@@ -4,11 +4,9 @@ defmodule Polarex.DiscountFixedOnceForeverDuration do
   """
 
   @type t :: %__MODULE__{
-          amount: integer,
           amounts: map,
           code: String.t() | nil,
           created_at: DateTime.t(),
-          currency: String.t(),
           duration: String.t(),
           ends_at: DateTime.t() | nil,
           id: String.t(),
@@ -25,11 +23,9 @@ defmodule Polarex.DiscountFixedOnceForeverDuration do
         }
 
   defstruct [
-    :amount,
     :amounts,
     :code,
     :created_at,
-    :currency,
     :duration,
     :ends_at,
     :id,
@@ -51,11 +47,9 @@ defmodule Polarex.DiscountFixedOnceForeverDuration do
 
   def __fields__(:t) do
     [
-      amount: :integer,
       amounts: :map,
       code: {:union, [:string, :null]},
       created_at: {:string, "date-time"},
-      currency: :string,
       duration: {:enum, ["once", "forever", "repeating"]},
       ends_at: {:union, [{:string, "date-time"}, :null]},
       id: {:string, "uuid4"},

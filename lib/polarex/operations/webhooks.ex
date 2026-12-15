@@ -153,6 +153,7 @@ defmodule Polarex.Webhooks do
   ## Options
 
     * `organization_id`: Filter by organization ID.
+    * `format`: Filter by webhook payload format.
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
 
@@ -162,7 +163,7 @@ defmodule Polarex.Webhooks do
           | {:error, Polarex.HTTPValidationError.t()}
   def webhooks_list_webhook_endpoints(opts \\ []) do
     client = opts[:client] || @default_client
-    query = Keyword.take(opts, [:limit, :organization_id, :page])
+    query = Keyword.take(opts, [:format, :limit, :organization_id, :page])
 
     client.request(%{
       args: [],

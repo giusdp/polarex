@@ -20,9 +20,9 @@ defmodule Polarex.CustomFieldUpdateSelect do
   def __fields__(:t) do
     [
       metadata: :map,
-      name: {:union, [:string, :null]},
-      properties: {:union, [{Polarex.CustomFieldSelectProperties, :t}, :null]},
-      slug: {:union, [:string, :null]},
+      name: :string,
+      properties: {Polarex.CustomFieldSelectProperties, :t},
+      slug: :string,
       type: {:const, "select"}
     ]
   end

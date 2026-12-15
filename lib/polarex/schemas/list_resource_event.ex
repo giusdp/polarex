@@ -3,7 +3,10 @@ defmodule Polarex.ListResourceEvent do
   Provides struct and type for a ListResourceEvent
   """
 
-  @type t :: %__MODULE__{items: [map | Polarex.UserEvent.t()], pagination: Polarex.Pagination.t()}
+  @type t :: %__MODULE__{
+          items: [map | Polarex.MeterCreditEvent.t() | Polarex.UserEvent.t()],
+          pagination: Polarex.Pagination.t()
+        }
 
   defstruct [:items, :pagination]
 
@@ -12,6 +15,9 @@ defmodule Polarex.ListResourceEvent do
   def __fields__(type \\ :t)
 
   def __fields__(:t) do
-    [items: [union: [:map, {Polarex.UserEvent, :t}]], pagination: {Polarex.Pagination, :t}]
+    [
+      items: [union: [:map, {Polarex.MeterCreditEvent, :t}, {Polarex.UserEvent, :t}]],
+      pagination: {Polarex.Pagination, :t}
+    ]
   end
 end

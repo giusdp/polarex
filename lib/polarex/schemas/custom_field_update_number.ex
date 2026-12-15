@@ -20,9 +20,9 @@ defmodule Polarex.CustomFieldUpdateNumber do
   def __fields__(:t) do
     [
       metadata: :map,
-      name: {:union, [:string, :null]},
-      properties: {:union, [{Polarex.CustomFieldNumberProperties, :t}, :null]},
-      slug: {:union, [:string, :null]},
+      name: :string,
+      properties: {Polarex.CustomFieldNumberProperties, :t},
+      slug: :string,
       type: {:const, "number"}
     ]
   end
