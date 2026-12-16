@@ -17,7 +17,8 @@ defmodule Polarex.Support.Client do
   ## Encoding
 
   A request body drops the `nil` fields of structs, so unset fields are not
-  sent. A plain map is sent as given, `nil` included: pass a map to send
+  sent, except fields whose only value is `null`, such as
+  `Polarex.SubscriptionUpdateClear`'s `pending_update`. A plain map is sent as given, `nil` included: pass a map to send
   `null`, as in `%{discount_id: nil}`.
 
   Query parameters given a list repeat the key (`product_id=a&product_id=b`),
@@ -150,10 +151,12 @@ defmodule Polarex.Support.Client do
 
   defp to_json(%module{} = value) when module in @calendar_structs, do: value
 
-  defp to_json(%_{} = struct) do
+  defp to_json(%module{} = struct) do
+    null_fields = null_fields(module)
+
     struct
     |> Map.from_struct()
-    |> Map.reject(fn {_key, value} -> is_nil(value) end)
+    |> Map.reject(fn {key, value} -> is_nil(value) and key not in null_fields end)
     |> to_json()
   end
 
@@ -161,6 +164,14 @@ defmodule Polarex.Support.Client do
 
   defp to_json(list) when is_list(list), do: Enum.map(list, &to_json/1)
   defp to_json(value), do: value
+
+  defp null_fields(module) do
+    if function_exported?(module, :__fields__, 1) do
+      for {field, :null} <- module.__fields__(:t), do: field
+    else
+      []
+    end
+  end
 
   defp encode_query(query), do: Enum.flat_map(query, fn {key, value} -> query_pairs(key, value) end)
 

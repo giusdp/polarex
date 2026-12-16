@@ -164,6 +164,15 @@ defmodule Polarex.Support.ClientTest do
       Polarex.Customers.create(%Polarex.CustomerTeamCreate{type: "team"})
     end
 
+    test "send a struct's fields whose only value is null" do
+      Req.Test.expect(Polarex, fn conn ->
+        assert read_json(conn) == %{"pending_update" => nil}
+        Req.Test.json(conn, %{})
+      end)
+
+      Polarex.Subscriptions.update("sub", %Polarex.SubscriptionUpdateClear{})
+    end
+
     test "send a plain map as given, nil as null" do
       Req.Test.expect(Polarex, fn conn ->
         assert read_json(conn) == %{"pending_update" => nil}

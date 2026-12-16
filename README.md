@@ -61,7 +61,7 @@ end
 
 ## Sending null
 
-Unset (`nil`) fields of a struct are not sent. To send `null`, for example to remove a subscription's discount, pass a map: it is sent as given.
+Unset (`nil`) fields of a struct are not sent, except those that only take `null`, as in `%Polarex.SubscriptionUpdateClear{}`. To send `null`, for example to remove a subscription's discount, pass a map: it is sent as given.
 
 ```elixir
 Polarex.Subscriptions.update(id, %{discount_id: nil})
