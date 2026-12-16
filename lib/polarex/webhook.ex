@@ -64,9 +64,7 @@ defmodule Polarex.Webhook do
   @spec verify(binary, headers, String.t(), keyword) :: :ok | {:error, verify_error}
   def verify(raw_body, headers, secret, opts \\ [])
 
-  def verify(_raw_body, _headers, secret, _opts) when not is_binary(secret) do
-    raise ArgumentError, "expected the webhook secret to be a string, got: #{inspect(secret)}"
-  end
+  def verify(_raw_body, _headers, secret, _opts) when not is_binary(secret), do: invalid_secret!(secret)
 
   def verify(raw_body, headers, secret, opts) do
     headers = normalize_headers(headers)
@@ -101,6 +99,32 @@ defmodule Polarex.Webhook do
           {:ok, event} | {:error, verify_error | :invalid_payload}
   def event(raw_body, headers, secret, opts \\ []) do
     with :ok <- verify(raw_body, headers, secret, opts), do: decode(raw_body)
+  end
+
+  @doc """
+  Signs `raw_body` with `secret` as Polar does, returning the headers
+  `verify/4` checks. Meant for tests.
+
+  ## Options
+
+    * `:id` - the `webhook-id` (defaults to a random `msg_...` id)
+    * `:now` - the signing time, a `DateTime` (defaults to `DateTime.utc_now/0`)
+  """
+  @spec sign(binary, String.t(), keyword) :: %{String.t() => String.t()}
+  def sign(raw_body, secret, opts \\ [])
+
+  def sign(_raw_body, secret, _opts) when not is_binary(secret), do: invalid_secret!(secret)
+
+  def sign(raw_body, secret, opts) do
+    id = Keyword.get_lazy(opts, :id, fn -> "msg_" <> Base.url_encode64(:crypto.strong_rand_bytes(16), padding: false) end)
+    timestamp = opts |> Keyword.get_lazy(:now, &DateTime.utc_now/0) |> DateTime.to_unix() |> Integer.to_string()
+    mac = :crypto.mac(:hmac, :sha256, hd(keys(secret)), "#{id}.#{timestamp}.#{raw_body}")
+
+    %{"webhook-id" => id, "webhook-timestamp" => timestamp, "webhook-signature" => "v1," <> Base.encode64(mac)}
+  end
+
+  defp invalid_secret!(secret) do
+    raise ArgumentError, "expected the webhook secret to be a string, got: #{inspect(secret)}"
   end
 
   defp decode_data(type, data) do

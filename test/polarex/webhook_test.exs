@@ -123,6 +123,20 @@ defmodule Polarex.WebhookTest do
     end
   end
 
+  describe "sign/3" do
+    test "signs headers that verify/4 accepts" do
+      assert Webhook.verify(@body, Webhook.sign(@body, @secret), @secret) == :ok
+      assert Webhook.verify(@body, Webhook.sign(@body, "plain"), "plain") == :ok
+    end
+
+    test "takes the id and time" do
+      assert %{"webhook-id" => "msg_x", "webhook-timestamp" => "1797336000"} =
+               headers = Webhook.sign(@body, @secret, id: "msg_x", now: @now)
+
+      assert headers == signed(@body, @key, @now, "msg_x")
+    end
+  end
+
   test "event/4 verifies, then decodes" do
     assert {:ok, %{type: "subscription.created", data: %Polarex.Subscription{id: "sub_1"}}} =
              Webhook.event(@body, signed(@body, @key), @secret, now: @now)
@@ -145,8 +159,7 @@ defmodule Polarex.WebhookTest do
     JSON.encode!(%{"type" => type, "timestamp" => "2026-12-15T11:59:58Z", "data" => data})
   end
 
-  defp signed(body, key, at \\ @now) do
-    id = "msg_1"
+  defp signed(body, key, at \\ @now, id \\ "msg_1") do
     timestamp = at |> DateTime.to_unix() |> Integer.to_string()
     mac = :crypto.mac(:hmac, :sha256, key, "#{id}.#{timestamp}.#{body}")
 

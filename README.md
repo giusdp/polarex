@@ -108,6 +108,13 @@ end
 
 The event has `type`, `timestamp` (a `DateTime`, for ordering deliveries) and `data`, the event's struct: `%Polarex.Subscription{}` for `subscription.*`, `%Polarex.Order{}` for `order.*`, and so on, with nested structs and dates decoded as in API responses. For an event type without a schema in the library (`Polarex.Webhook.Types` lists those with one), `data` is the JSON object as Polar sent it, a map with string keys.
 
+To test a webhook handler, sign a body as Polar would; the headers are the ones `event/4` checks:
+
+```elixir
+headers = Polarex.Webhook.sign(body, secret)
+{:ok, event} = Polarex.Webhook.event(body, headers, secret)
+```
+
 ## Retries
 
 GET requests are retried on transient failures; requests that change something are never retried by default, since repeating them can create a second checkout or order. Opt in per call through `req_options`, for example `req_options: [retry: :transient, max_retries: 3]`.
