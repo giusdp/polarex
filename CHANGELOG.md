@@ -1,3 +1,15 @@
+## [1.3.0](https://github.com/giusdp/polarex/compare/v1.2.1...v1.3.0) (2026-12-16)
+
+### Features
+
+* fetch_all returns a failed page as an error tuple ([24aabdc](https://github.com/giusdp/polarex/commit/24aabdc7513f33eba6db63d8b69f266f0f531b41))
+* Webhook.sign signs a body for tests ([1cf75e3](https://github.com/giusdp/polarex/commit/1cf75e309d5706ad6550bf5e7f9ec36c70ddc335))
+
+### Bug Fixes
+
+* raise ArgumentError on a missing webhook secret ([2a3408e](https://github.com/giusdp/polarex/commit/2a3408eb83bd44fc9399d5583289e9ca4f24f07b))
+* send a struct's null-only fields as null ([727fa71](https://github.com/giusdp/polarex/commit/727fa71ef208a99c26421038da4422bd37e8fdc3))
+
 ## [1.2.1](https://github.com/giusdp/polarex/compare/v1.2.0...v1.2.1) (2026-12-15)
 
 ## [1.2.0](https://github.com/giusdp/polarex/compare/v1.1.0...v1.2.0) (2026-12-15)
