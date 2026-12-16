@@ -32,9 +32,7 @@ defmodule Polarex do
   `Polarex.stream(&Polarex.Customers.Members.list(customer_id, &1))`.
 
   A failed page raises its `Polarex.Error` from the function consuming the
-  stream. The stream yields items only, so `Enum` and `Stream` functions work
-  on it unchanged; rescue `Polarex.Error` around the consumer to handle a
-  failure.
+  stream. To get it as `{:error, %Polarex.Error{}}` instead, use `fetch_all/2`.
   """
   @spec stream((keyword -> {:ok, term} | {:error, Polarex.Error.t()}), keyword) :: Enumerable.t()
   def stream(list, opts \\ []) when is_function(list, 1) do
@@ -46,6 +44,21 @@ defmodule Polarex do
       end,
       fn _page -> :ok end
     )
+  end
+
+  @doc """
+  Fetches the items of every page of a list operation, as `stream/2` does.
+
+  Returns `{:ok, items}`, or `{:error, %Polarex.Error{}}` when a page fails.
+
+      {:ok, subscriptions} = Polarex.fetch_all(&Polarex.Subscriptions.list/1, limit: 100)
+  """
+  @spec fetch_all((keyword -> {:ok, term} | {:error, Polarex.Error.t()}), keyword) ::
+          {:ok, list} | {:error, Polarex.Error.t()}
+  def fetch_all(list, opts \\ []) do
+    {:ok, list |> stream(opts) |> Enum.to_list()}
+  rescue
+    error in Polarex.Error -> {:error, error}
   end
 
   defp fetch_page(list, opts, page) do

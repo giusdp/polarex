@@ -35,21 +35,39 @@ defmodule PolarexTest do
     end
 
     test "raises the error of a failed page" do
-      Req.Test.expect(Polarex, 2, fn conn ->
-        case page_number(conn) do
-          "1" ->
-            page(conn, 3)
-
-          "2" ->
-            conn
-            |> Plug.Conn.put_status(403)
-            |> Req.Test.json(%{"error" => "NotPermitted", "detail" => "No"})
-        end
-      end)
+      Req.Test.expect(Polarex, 2, &failing_second_page/1)
 
       stream = Polarex.stream(&Polarex.Subscriptions.list/1)
 
       assert_raise Polarex.Error, "No", fn -> Enum.to_list(stream) end
+    end
+  end
+
+  describe "fetch_all/2" do
+    test "returns the items of every page" do
+      Req.Test.expect(Polarex, 2, &page(&1, 2))
+
+      assert {:ok, items} = Polarex.fetch_all(&Polarex.Subscriptions.list/1)
+      assert Enum.map(items, & &1.id) == ["1-a", "1-b", "2-a", "2-b"]
+    end
+
+    test "returns the error of a failed second page" do
+      Req.Test.expect(Polarex, 2, &failing_second_page/1)
+
+      assert {:error, %Polarex.Error{status: 403, type: "NotPermitted"}} =
+               Polarex.fetch_all(&Polarex.Subscriptions.list/1)
+    end
+  end
+
+  defp failing_second_page(conn) do
+    case page_number(conn) do
+      "1" ->
+        page(conn, 3)
+
+      "2" ->
+        conn
+        |> Plug.Conn.put_status(403)
+        |> Req.Test.json(%{"error" => "NotPermitted", "detail" => "No"})
     end
   end
 

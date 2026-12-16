@@ -69,7 +69,7 @@ Polarex.Subscriptions.update(id, %{discount_id: nil})
 
 ## Pagination
 
-`Polarex.stream/2` turns a list operation into a lazy stream of its items across pages. A failed page raises its `Polarex.Error`.
+`Polarex.stream/2` turns a list operation into a lazy stream of its items across pages. A failed page raises its `Polarex.Error`; `Polarex.fetch_all/2` returns all items as `{:ok, items}` or the failure as `{:error, %Polarex.Error{}}`.
 
 ```elixir
 Polarex.stream(&Polarex.Subscriptions.list/1, external_customer_id: user_id, limit: 100)
