@@ -58,6 +58,12 @@ defmodule Polarex.WebhookTest do
       headers = Map.put(signed(@body, @key), "webhook-timestamp", "soon")
       assert Webhook.verify(@body, headers, @secret, now: @now) == {:error, :invalid_timestamp}
     end
+
+    test "raises on a nil secret" do
+      message = "expected the webhook secret to be a string, got: nil"
+      assert_raise ArgumentError, message, fn -> Webhook.verify(@body, signed(@body, @key), nil) end
+      assert_raise ArgumentError, message, fn -> Webhook.event(@body, signed(@body, @key), nil) end
+    end
   end
 
   describe "decode/1" do

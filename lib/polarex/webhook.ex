@@ -49,6 +49,8 @@ defmodule Polarex.Webhook do
   @doc """
   Checks that `raw_body` was signed by Polar with `secret` within the tolerance.
 
+  Raises `ArgumentError` when `secret` is not a string, such as an unset `nil`.
+
   The reasons for `{:error, reason}` tell a missing or malformed header, a
   timestamp outside the tolerance (in the past or the future) and a signature
   that matches no key apart; Polar's SDKs answer all of them with a 403.
@@ -60,7 +62,13 @@ defmodule Polarex.Webhook do
       `:now` (defaults to #{@tolerance})
   """
   @spec verify(binary, headers, String.t(), keyword) :: :ok | {:error, verify_error}
-  def verify(raw_body, headers, secret, opts \\ []) when is_binary(secret) do
+  def verify(raw_body, headers, secret, opts \\ [])
+
+  def verify(_raw_body, _headers, secret, _opts) when not is_binary(secret) do
+    raise ArgumentError, "expected the webhook secret to be a string, got: #{inspect(secret)}"
+  end
+
+  def verify(raw_body, headers, secret, opts) do
     headers = normalize_headers(headers)
 
     with {:ok, id, timestamp, signatures} <- fetch_headers(headers),
