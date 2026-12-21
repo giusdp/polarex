@@ -99,6 +99,33 @@ defmodule Polarex.Products do
   end
 
   @doc """
+  Get Product by External ID
+
+  Get a product by external ID.
+
+  **Scopes**: `products:read` `products:write`
+  """
+  @spec get_external(external_id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.Product.t()} | {:error, Polarex.Error.t()}
+  def get_external(external_id, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [external_id: external_id],
+      call: {Polarex.Products, :get_external},
+      url: "/v1/products/external/#{external_id}",
+      method: :get,
+      response: [
+        {200, {Polarex.Product, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {409, {Polarex.AmbiguousExternalProductID, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
   List Products
 
   List products.

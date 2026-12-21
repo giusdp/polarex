@@ -5,6 +5,7 @@ defmodule Polarex.CustomerTeamCreate do
 
   @type t :: %__MODULE__{
           billing_address: Polarex.AddressInput.t() | nil,
+          billing_name: String.t() | nil,
           email: String.t() | nil,
           external_id: String.t() | nil,
           locale: String.t() | nil,
@@ -18,6 +19,7 @@ defmodule Polarex.CustomerTeamCreate do
 
   defstruct [
     :billing_address,
+    :billing_name,
     :email,
     :external_id,
     :locale,
@@ -36,6 +38,7 @@ defmodule Polarex.CustomerTeamCreate do
   def __fields__(:t) do
     [
       billing_address: {:union, [{Polarex.AddressInput, :t}, :null]},
+      billing_name: {:union, [:string, :null]},
       email: {:union, [{:string, "email"}, :null]},
       external_id: {:union, [:string, :null]},
       locale: {:union, [:string, :null]},

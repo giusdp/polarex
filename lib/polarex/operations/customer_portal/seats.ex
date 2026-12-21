@@ -39,8 +39,6 @@ defmodule Polarex.CustomerPortal.Seats do
   @doc """
   List Seats
 
-  **Scopes**: `customer_portal:read` `customer_portal:write`
-
   ## Options
 
     * `subscription_id`: Subscription ID

@@ -9,6 +9,7 @@ defmodule Polarex.CustomerOrderPayConfirmationToken do
           confirmation_token_id: String.t(),
           discount_code: String.t() | nil,
           payment_processor: String.t(),
+          return_url: String.t() | nil,
           tax_id: String.t() | nil
         }
 
@@ -18,6 +19,7 @@ defmodule Polarex.CustomerOrderPayConfirmationToken do
     :confirmation_token_id,
     :discount_code,
     :payment_processor,
+    :return_url,
     :tax_id
   ]
 
@@ -32,6 +34,7 @@ defmodule Polarex.CustomerOrderPayConfirmationToken do
       confirmation_token_id: :string,
       discount_code: {:union, [:string, :null]},
       payment_processor: {:const, "stripe"},
+      return_url: {:union, [:string, :null]},
       tax_id: {:union, [:string, :null]}
     ]
   end

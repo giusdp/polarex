@@ -101,6 +101,33 @@ defmodule Polarex.Organizations do
   end
 
   @doc """
+  Get Organization by External ID
+
+  Get an organization by external ID.
+
+  **Scopes**: `organizations:read` `organizations:write`
+  """
+  @spec get_external(external_id :: String.t(), opts :: keyword) ::
+          {:ok, Polarex.Organization.t()} | {:error, Polarex.Error.t()}
+  def get_external(external_id, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [external_id: external_id],
+      call: {Polarex.Organizations, :get_external},
+      url: "/v1/organizations/external/#{external_id}",
+      method: :get,
+      response: [
+        {200, {Polarex.Organization, :t}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {409, {Polarex.AmbiguousExternalOrganizationID, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
   List Organizations
 
   List organizations.
@@ -110,6 +137,7 @@ defmodule Polarex.Organizations do
   ## Options
 
     * `slug`: Filter by slug.
+    * `external_id`: Filter by organization external ID.
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
@@ -119,7 +147,7 @@ defmodule Polarex.Organizations do
           {:ok, Polarex.ListResourceOrganization.t()} | {:error, Polarex.Error.t()}
   def list(opts \\ []) do
     client = opts[:client] || @default_client
-    query = Keyword.take(opts, [:limit, :page, :slug, :sorting])
+    query = Keyword.take(opts, [:external_id, :limit, :page, :slug, :sorting])
 
     client.request(%{
       args: [],
@@ -226,6 +254,49 @@ defmodule Polarex.Organizations do
         {409,
          {:union,
           [
+            {Polarex.SSOEnforcementRequiresConnection, :t},
+            {Polarex.SSORequiresVerifiedDomain, :t}
+          ]}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
+  Update Organization by External ID
+
+  Update an organization by external ID.
+
+  **Scopes**: `organizations:write`
+
+  ## Request Body
+
+  **Content Types**: `application/json`
+  """
+  @spec update_external(
+          external_id :: String.t(),
+          body :: Polarex.OrganizationUpdate.t(),
+          opts :: keyword
+        ) :: {:ok, Polarex.Organization.t()} | {:error, Polarex.Error.t()}
+  def update_external(external_id, body, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [external_id: external_id, body: body],
+      call: {Polarex.Organizations, :update_external},
+      url: "/v1/organizations/external/#{external_id}",
+      body: body,
+      method: :patch,
+      request: [{"application/json", {Polarex.OrganizationUpdate, :t}}],
+      response: [
+        {200, {Polarex.Organization, :t}},
+        {403, {:union, [{Polarex.DisputeAutoAcceptNotEnabled, :t}, {Polarex.NotPermitted, :t}]}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {409,
+         {:union,
+          [
+            {Polarex.AmbiguousExternalOrganizationID, :t},
             {Polarex.SSOEnforcementRequiresConnection, :t},
             {Polarex.SSORequiresVerifiedDomain, :t}
           ]}},

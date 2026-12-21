@@ -4,8 +4,8 @@ defmodule Polarex.RevokeTokenRequest do
   """
 
   @type t :: %__MODULE__{
-          client_id: String.t(),
-          client_secret: String.t(),
+          client_id: String.t() | nil,
+          client_secret: String.t() | nil,
           token: String.t(),
           token_type_hint: String.t() | nil
         }

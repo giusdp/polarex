@@ -6,6 +6,7 @@ defmodule Polarex.MeterCreate do
   @type t :: %__MODULE__{
           aggregation:
             Polarex.CountAggregation.t()
+            | Polarex.LastAggregation.t()
             | Polarex.PropertyAggregation.t()
             | Polarex.UniqueAggregation.t(),
           custom_label: String.t() | nil,
@@ -40,6 +41,7 @@ defmodule Polarex.MeterCreate do
         {:union,
          [
            {Polarex.CountAggregation, :t},
+           {Polarex.LastAggregation, :t},
            {Polarex.PropertyAggregation, :t},
            {Polarex.UniqueAggregation, :t}
          ]},
