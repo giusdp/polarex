@@ -4,6 +4,7 @@ defmodule Polarex.OrganizationFeatureSettings do
   """
 
   @type t :: %__MODULE__{
+          catalog_versioning_enabled: boolean | nil,
           checkout_localization_enabled: boolean | nil,
           config_as_code_enabled: boolean | nil,
           dispute_auto_accept_enabled: boolean | nil,
@@ -20,6 +21,7 @@ defmodule Polarex.OrganizationFeatureSettings do
         }
 
   defstruct [
+    :catalog_versioning_enabled,
     :checkout_localization_enabled,
     :config_as_code_enabled,
     :dispute_auto_accept_enabled,
@@ -41,6 +43,7 @@ defmodule Polarex.OrganizationFeatureSettings do
 
   def __fields__(:t) do
     [
+      catalog_versioning_enabled: :boolean,
       checkout_localization_enabled: :boolean,
       config_as_code_enabled: :boolean,
       dispute_auto_accept_enabled: :boolean,

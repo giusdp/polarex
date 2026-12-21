@@ -40,6 +40,7 @@ defmodule Polarex.AuthorizeResponseOrganization do
           "email",
           "user:read",
           "user:write",
+          "identity_tokens:write",
           "organizations:read",
           "organizations:write",
           "custom_fields:read",

@@ -5,6 +5,7 @@ defmodule Polarex.PendingSubscriptionUpdate do
 
   @type t :: %__MODULE__{
           applies_at: DateTime.t(),
+          catalog_migration_id: String.t() | nil,
           created_at: DateTime.t(),
           discount_id: String.t() | nil,
           discount_unset: boolean,
@@ -17,6 +18,7 @@ defmodule Polarex.PendingSubscriptionUpdate do
 
   defstruct [
     :applies_at,
+    :catalog_migration_id,
     :created_at,
     :discount_id,
     :discount_unset,
@@ -34,6 +36,7 @@ defmodule Polarex.PendingSubscriptionUpdate do
   def __fields__(:t) do
     [
       applies_at: {:string, "date-time"},
+      catalog_migration_id: {:union, [{:string, "uuid4"}, :null]},
       created_at: {:string, "date-time"},
       discount_id: {:union, [{:string, "uuid4"}, :null]},
       discount_unset: :boolean,

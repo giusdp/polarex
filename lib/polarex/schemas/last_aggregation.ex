@@ -1,0 +1,17 @@
+defmodule Polarex.LastAggregation do
+  @moduledoc """
+  Provides struct and type for a LastAggregation
+  """
+
+  @type t :: %__MODULE__{func: String.t() | nil, property: String.t()}
+
+  defstruct [:func, :property]
+
+  @doc false
+  @spec __fields__(atom) :: keyword
+  def __fields__(type \\ :t)
+
+  def __fields__(:t) do
+    [func: {:const, "last"}, property: :string]
+  end
+end

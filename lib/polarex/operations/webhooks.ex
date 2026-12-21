@@ -10,6 +10,8 @@ defmodule Polarex.Webhooks do
 
   Create a webhook endpoint.
 
+  Save the signing secret now. You can only retrieve it when creating the endpoint or rotating the secret.
+
   **Scopes**: `webhooks:write`
 
   ## Request Body
@@ -17,7 +19,7 @@ defmodule Polarex.Webhooks do
   **Content Types**: `application/json`
   """
   @spec create_webhook_endpoint(body :: Polarex.WebhookEndpointCreate.t(), opts :: keyword) ::
-          {:ok, Polarex.WebhookEndpoint.t()} | {:error, Polarex.Error.t()}
+          {:ok, Polarex.WebhookEndpointWithSecret.t()} | {:error, Polarex.Error.t()}
   def create_webhook_endpoint(body, opts \\ []) do
     client = opts[:client] || @default_client
 
@@ -28,7 +30,10 @@ defmodule Polarex.Webhooks do
       body: body,
       method: :post,
       request: [{"application/json", {Polarex.WebhookEndpointCreate, :t}}],
-      response: [{201, {Polarex.WebhookEndpoint, :t}}, {422, {Polarex.HTTPValidationError, :t}}],
+      response: [
+        {201, {Polarex.WebhookEndpointWithSecret, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
       opts: opts
     })
   end
@@ -205,10 +210,12 @@ defmodule Polarex.Webhooks do
 
   Regenerate a webhook endpoint secret.
 
+  Save the new signing secret now. You cannot retrieve it again.
+
   **Scopes**: `webhooks:write`
   """
   @spec reset_webhook_endpoint_secret(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.WebhookEndpoint.t()} | {:error, Polarex.Error.t()}
+          {:ok, Polarex.WebhookEndpointWithSecret.t()} | {:error, Polarex.Error.t()}
   def reset_webhook_endpoint_secret(id, opts \\ []) do
     client = opts[:client] || @default_client
 
@@ -218,7 +225,7 @@ defmodule Polarex.Webhooks do
       url: "/v1/webhooks/endpoints/#{id}/secret",
       method: :patch,
       response: [
-        {200, {Polarex.WebhookEndpoint, :t}},
+        {200, {Polarex.WebhookEndpointWithSecret, :t}},
         {404, {Polarex.ResourceNotFound, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
       ],

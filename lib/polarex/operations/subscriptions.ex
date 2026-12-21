@@ -110,6 +110,7 @@ defmodule Polarex.Subscriptions do
     * `started_after`: Only include subscriptions started after this date.
     * `started_before`: Only include subscriptions started before this date.
     * `query`: Filter by customer name, email or external ID, or a subscription or customer ID.
+    * `catalog_migration_id`: Filter by the catalog migration that scheduled the subscription's product change, whether the change is pending or already applied.
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
@@ -127,6 +128,7 @@ defmodule Polarex.Subscriptions do
         :cancel_at_period_end,
         :canceled_at_after,
         :canceled_at_before,
+        :catalog_migration_id,
         :customer_cancellation_reason,
         :customer_id,
         :discount_id,

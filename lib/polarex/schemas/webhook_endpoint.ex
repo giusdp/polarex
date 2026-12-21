@@ -14,7 +14,6 @@ defmodule Polarex.WebhookEndpoint do
           modified_at: DateTime.t() | nil,
           name: String.t() | nil,
           organization_id: String.t(),
-          secret: String.t(),
           url: String.t(),
           uses_standard_webhook_signature: boolean
         }
@@ -30,7 +29,6 @@ defmodule Polarex.WebhookEndpoint do
     :modified_at,
     :name,
     :organization_id,
-    :secret,
     :url,
     :uses_standard_webhook_signature
   ]
@@ -98,7 +96,6 @@ defmodule Polarex.WebhookEndpoint do
       modified_at: {:union, [{:string, "date-time"}, :null]},
       name: {:union, [:string, :null]},
       organization_id: {:string, "uuid4"},
-      secret: :string,
       url: :string,
       uses_standard_webhook_signature: :boolean
     ]

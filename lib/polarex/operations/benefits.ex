@@ -192,6 +192,53 @@ defmodule Polarex.Benefits do
   end
 
   @doc """
+  Get Benefit by External ID
+
+  Get a benefit by external ID.
+
+  **Scopes**: `benefits:read` `benefits:write`
+  """
+  @spec get_external(external_id :: String.t(), opts :: keyword) ::
+          {:ok,
+           Polarex.BenefitCustom.t()
+           | Polarex.BenefitDiscord.t()
+           | Polarex.BenefitDownloadables.t()
+           | Polarex.BenefitFeatureFlag.t()
+           | Polarex.BenefitGitHubRepository.t()
+           | Polarex.BenefitLicenseKeys.t()
+           | Polarex.BenefitMeterCredit.t()
+           | Polarex.BenefitSlackSharedChannel.t()}
+          | {:error, Polarex.Error.t()}
+  def get_external(external_id, opts \\ []) do
+    client = opts[:client] || @default_client
+
+    client.request(%{
+      args: [external_id: external_id],
+      call: {Polarex.Benefits, :get_external},
+      url: "/v1/benefits/external/#{external_id}",
+      method: :get,
+      response: [
+        {200,
+         {:union,
+          [
+            {Polarex.BenefitCustom, :t},
+            {Polarex.BenefitDiscord, :t},
+            {Polarex.BenefitDownloadables, :t},
+            {Polarex.BenefitFeatureFlag, :t},
+            {Polarex.BenefitGitHubRepository, :t},
+            {Polarex.BenefitLicenseKeys, :t},
+            {Polarex.BenefitMeterCredit, :t},
+            {Polarex.BenefitSlackSharedChannel, :t}
+          ]}},
+        {404, {Polarex.ResourceNotFound, :t}},
+        {409, {Polarex.AmbiguousExternalBenefitID, :t}},
+        {422, {Polarex.HTTPValidationError, :t}}
+      ],
+      opts: opts
+    })
+  end
+
+  @doc """
   List Benefit Grants
 
   List the individual grants for a benefit.

@@ -6,6 +6,7 @@ defmodule Polarex.MeterUpdate do
   @type t :: %__MODULE__{
           aggregation:
             Polarex.CountAggregation.t()
+            | Polarex.LastAggregation.t()
             | Polarex.PropertyAggregation.t()
             | Polarex.UniqueAggregation.t()
             | nil,
@@ -41,6 +42,7 @@ defmodule Polarex.MeterUpdate do
         {:union,
          [
            {Polarex.CountAggregation, :t},
+           {Polarex.LastAggregation, :t},
            {Polarex.PropertyAggregation, :t},
            {Polarex.UniqueAggregation, :t}
          ]},

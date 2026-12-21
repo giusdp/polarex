@@ -5,6 +5,7 @@ defmodule Polarex.CustomerUpdateExternalID do
 
   @type t :: %__MODULE__{
           billing_address: Polarex.AddressInput.t() | nil,
+          billing_name: String.t() | nil,
           email: String.t() | nil,
           locale: String.t() | nil,
           metadata: map | nil,
@@ -12,7 +13,7 @@ defmodule Polarex.CustomerUpdateExternalID do
           tax_id: String.t() | nil
         }
 
-  defstruct [:billing_address, :email, :locale, :metadata, :name, :tax_id]
+  defstruct [:billing_address, :billing_name, :email, :locale, :metadata, :name, :tax_id]
 
   @doc false
   @spec __fields__(atom) :: keyword
@@ -21,6 +22,7 @@ defmodule Polarex.CustomerUpdateExternalID do
   def __fields__(:t) do
     [
       billing_address: {Polarex.AddressInput, :t},
+      billing_name: {:union, [:string, :null]},
       email: {:string, "email"},
       locale: {:union, [:string, :null]},
       metadata: :map,
