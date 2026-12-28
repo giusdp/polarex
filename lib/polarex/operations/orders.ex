@@ -254,6 +254,8 @@ defmodule Polarex.Orders do
     * `checkout_id`: Filter by checkout ID.
     * `subscription_id`: Filter by subscription ID.
     * `status`: Filter by order status.
+    * `billing_reason`: Filter by billing reason.
+    * `custom_field_slug`: Only include orders with a value for one of these custom fields.
     * `query`: Filter by customer name, email or external ID, invoice number, or an order, customer, subscription or checkout ID.
     * `created_after`: Only include orders created after this date
     * `created_before`: Only include orders created before this date
@@ -270,9 +272,11 @@ defmodule Polarex.Orders do
 
     query =
       Keyword.take(opts, [
+        :billing_reason,
         :checkout_id,
         :created_after,
         :created_before,
+        :custom_field_slug,
         :customer_id,
         :discount_id,
         :external_customer_id,
