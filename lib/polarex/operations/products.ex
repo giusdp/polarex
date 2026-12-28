@@ -145,6 +145,7 @@ defmodule Polarex.Products do
     * `benefit_id`: Filter products granting specific benefit.
     * `visibility`: Filter by visibility.
     * `meter_id`: Filter products with a metered price on one of these meters.
+    * `custom_field_slug`: Filter products with one of these custom fields attached.
     * `page`: Page number, defaults to 1.
     * `limit`: Size of a page, defaults to 10. Maximum is 100.
     * `sorting`: Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
@@ -161,6 +162,7 @@ defmodule Polarex.Products do
         :benefit_id,
         :catalog_id,
         :catalog_status,
+        :custom_field_slug,
         :external_id,
         :id,
         :is_archived,

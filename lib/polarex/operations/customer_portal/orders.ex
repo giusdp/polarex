@@ -63,10 +63,11 @@ defmodule Polarex.CustomerPortal.Orders do
   @doc """
   Get Order
 
-  Get an order by ID for the authenticated customer.
+  Get an order. Payment recovery tokens return only the amount, currency and payment status.
   """
   @spec get(id :: String.t(), opts :: keyword) ::
-          {:ok, Polarex.CustomerOrder.t()} | {:error, Polarex.Error.t()}
+          {:ok, Polarex.CustomerOrder.t() | Polarex.PaymentRecoveryOrder.t()}
+          | {:error, Polarex.Error.t()}
   def get(id, opts \\ []) do
     client = opts[:client] || @default_client
 
@@ -76,7 +77,7 @@ defmodule Polarex.CustomerPortal.Orders do
       url: "/v1/customer-portal/orders/#{id}",
       method: :get,
       response: [
-        {200, {Polarex.CustomerOrder, :t}},
+        {200, {:union, [{Polarex.CustomerOrder, :t}, {Polarex.PaymentRecoveryOrder, :t}]}},
         {404, {Polarex.ResourceNotFound, :t}},
         {422, {Polarex.HTTPValidationError, :t}}
       ],
@@ -159,7 +160,10 @@ defmodule Polarex.CustomerPortal.Orders do
   @doc """
   Pay Order
 
-  Submit payment for an order for asynchronous settlement.
+  Submit payment for asynchronous settlement.
+
+  A payment recovery token accepts only a replacement shared_payment_token_id
+  and returns the same limited fields as the recovery order lookup.
 
   ## Request Body
 
@@ -173,7 +177,9 @@ defmodule Polarex.CustomerPortal.Orders do
             | Polarex.CustomerOrderPaySharedPaymentToken.t()
             | Polarex.CustomerOrderPayWithoutCredentials.t(),
           opts :: keyword
-        ) :: {:ok, Polarex.CustomerOrder.t()} | {:error, Polarex.Error.t()}
+        ) ::
+          {:ok, Polarex.CustomerOrder.t() | Polarex.PaymentRecoveryOrder.t()}
+          | {:error, Polarex.Error.t()}
   def pay(id, body, opts \\ []) do
     client = opts[:client] || @default_client
 
@@ -194,7 +200,7 @@ defmodule Polarex.CustomerPortal.Orders do
           ]}}
       ],
       response: [
-        {202, {Polarex.CustomerOrder, :t}},
+        {202, {:union, [{Polarex.CustomerOrder, :t}, {Polarex.PaymentRecoveryOrder, :t}]}},
         {402, {Polarex.PaymentError, :t}},
         {403, {Polarex.PaymentNotReady, :t}},
         {404, {Polarex.ResourceNotFound, :t}},
