@@ -21,7 +21,7 @@ Polarex is a typed Elixir client for the [Polar](https://polar.sh) API, generate
 ```elixir
 def deps do
   [
-    {:polarex, "~> 1.5.0"}
+    {:polarex, "~> 1.5.1"}
   ]
 end
 ```
